@@ -160,6 +160,33 @@ siendo JSON.
 Todas excluyen duplicados (`dup_of is null`) y respetan `p_cat` como prefijo de
 `archivo` (`'03-'` = protocolos MINSAL).
 
+### Preguntas en lenguaje natural: `buscar_flex`
+
+`buscar` y `buscar_cat` exigen **todas** las palabras (AND). Con una pregunta real
+—`"cuánto tiempo puede estar un trabajador expuesto a 84 dB en una jornada de 8 horas"`—
+eso genera `'cuant' & 'tiemp' & 'pued' & 'trabaj' & 'expuest' & '84' & 'db'` y devuelve
+**cero filas**. Por eso existe:
+
+| Función | Qué hace |
+|---|---|
+| `buscar_flex(q,n,cat)` | mismas columnas que `buscar` + `via` (`and` / `or`). Primero intenta el AND; arma además una bolsa OR ponderada por IDF (`term_df`) con bonus de frase (`<->`), y ordena todo junto por cobertura. |
+
+Medido sobre 18 preguntas reales: `buscar_cat` devolvía 0 filas en 14 de 18 y acertaba la
+norma en el top-5 en 3; `buscar_flex` no devuelve vacío en ninguna y acierta en 15.
+Latencia media ~1,3 s (frente a ~0,6 s del AND puro).
+
+**Regla práctica:** si el agente puede elegir, `buscar_flex` para preguntas; `buscar`/`buscar_cat`
+para palabras clave y para el sitio publicado (que no cambia).
+
+### Telemetría de consultas
+
+`registrar_consulta(q, n, nsalida, via, cat, ms, origen)` inserta en `consulta_log`.
+`consultas_resumen(dias)` devuelve las consultas **vacías** y las **repetidas** del período,
+que es la lista de trabajo para ampliar `syn` con datos y no a ojo.
+
+`web_ro` **no** tiene privilegios sobre `consulta_log`: solo puede insertar a través de
+`registrar_consulta` (`security definer`). Un `select` directo devuelve `42501`.
+
 ### Tesauro
 
 Tabla `syn(term, exps)`, 92 términos con raíces en español

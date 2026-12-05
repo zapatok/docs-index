@@ -13,6 +13,9 @@ sin marcarlo como tal.
 
 ## Flujo recomendado (4 pasos)
 
+> Si tu cliente puede elegir la función: `buscar_flex` para preguntas completas (no devuelve
+> vacío), `buscar` para palabras clave. El sitio publicado usa `buscar`, que no cambia.
+
 1. `buscar` con la pregunta en lenguaje natural (`"plazo para denunciar un accidente"`,
    `"sílice exposición"`, `"comité paritario obligación"`). Usa 8 fragmentos; si el tema es
    amplio, pide 15.
