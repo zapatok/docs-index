@@ -54,13 +54,30 @@ En SQL: `vigencia_doc(id)`, `buscar_v(q, n, categoria)`, `documento_v(id)`, `vig
 
 ## Actualizar la foto de vigencia
 
+Un solo comando hace todo y reporta qué cambió:
+
 ```bash
 cd /workspace/prevencion
+python3 _meta/refresh_vigencia.py           # BCN + INN + recarga + diff
+python3 _meta/refresh_vigencia.py --dry     # ver qué cambiaría, sin tocar la tabla
+```
+
+Deja `vigencia_cambios.json` (estado/fecha por documento) y `reimprimir.csv` con las normas cuyo
+texto vigente avanzó: esas hay que volver a bajar de leychile y re-ingerir, porque la cita es por
+página del PDF y el XML de la BCN no tiene páginas.
+
+Paso a paso, si prefieres controlar cada etapa:
+
+```bash
+python3 _meta/vigencia_bcn.py               # leychile (36 normas con bloque BCN en el PDF)
 python3 _meta/vigencia_nch.py --sleep 0.4   # catálogo INN (232 NCh), caché /tmp/vigencia_nch.json
-python3 _meta/vigencia_bcn.py               # leychile (41 normas), caché /tmp/vigencia_bcn.json
 python3 _meta/vigencia_load.py              # reemplaza las 326 filas de la tabla
 python3 _meta/export_vigencia.py            # deja vigencia.csv versionado en git
 ```
+
+`--refresh` en cualquiera de los dos crawlers vuelve a consultar todo ignorando la caché, pero
+**fusiona** sobre el archivo existente: nunca borra lo ya resuelto. Sin `--refresh` solo completa
+lo pendiente, que es lo barato.
 
 Ninguna consulta se hace en vivo durante una pregunta: la tabla es una **foto** con fecha
 (`consultado`). Si la foto tiene más de ~6 meses, conviene refrescarla antes de responder sobre

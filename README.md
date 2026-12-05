@@ -21,7 +21,12 @@ salud laboral, indexados a nivel de artículo con cita verificable y **estado de
 - `API.md` · cómo consultar: HTTP+SQL, servidor MCP, CLI.
 - `AGENTS.md` · instrucciones para que un agente IA use la base sin inventar artículos.
 - `tools/kb.py` · cliente/CLI (`buscar`, `fragmento`, `contexto`, `documento`, `documentos`, `articulo`).
-- `tools/kb_mcp.py` · servidor MCP por stdio con 7 herramientas.
+- `tools/kb_mcp.py` · servidor MCP por stdio con 9 herramientas (incluye vigencia).
+- `INICIO.md` · perfil en 4 preguntas, arranque en 60 segundos y reglas de citación.
+- `EJEMPLOS.md` · tres consultas resueltas de punta a punta con salida real.
+- `GLOSARIO.md` · 92 siglas y jerga chilena (PREXOR, CPHS, TMERT, PLANESI…).
+- `VIGENCIA.md` · cómo se determinó el estado de cada norma y cómo refrescarlo.
+- `llms.txt` · índice compacto para un agente que lee un solo archivo.
 - Release `datos-v1` · `chunks.jsonl`, `docs.jsonl`, `catalogo.csv`, `biblioteca.db`, `emb.npy`.
 
 ## Cómo se generó

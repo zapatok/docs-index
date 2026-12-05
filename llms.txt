@@ -1,0 +1,38 @@
+# Biblioteca de prevención de riesgos laborales (Chile)
+
+> Corpus normativo consultable: 326 documentos oficiales chilenos de prevención de riesgos,
+> 10.017 páginas, 19.727 fragmentos citables (norma + página + artículo), con el estado de
+> vigencia de cada documento verificado contra la Biblioteca del Congreso y el catálogo del INN.
+> Consulta de solo lectura por SQL (Postgres + pgvector) o por MCP. Toda cita se verifica; si no
+> está en el corpus, se dice.
+
+Detalles: cubre Ley 16.744 y su seguro, DS 44/2024, DS 594, el Compendio SUSESO (Libros I–IV),
+21 protocolos y guías MINSAL (PREXOR, TMERT, PLANESI, CEAL-SM, plaguicidas, hipobaria…), 232
+normas NCh, 11 circulares SUSESO y resoluciones. Fuera del corpus: dictámenes de la Dirección del
+Trabajo (bloqueo de red por origen) y 38 NCh sin verificar en catálogo.
+
+## Empezar
+
+- [INICIO.md](https://raw.githubusercontent.com/zapatok/docs-index/main/INICIO.md): perfil en 4 preguntas, arranque en 60 segundos y las 5 reglas de citación.
+- [AGENTS.md](https://raw.githubusercontent.com/zapatok/docs-index/main/AGENTS.md): flujo de 4 pasos para un agente IA.
+- [EJEMPLOS.md](https://raw.githubusercontent.com/zapatok/docs-index/main/EJEMPLOS.md): tres consultas resueltas con salida real y su cita.
+- [GLOSARIO.md](https://raw.githubusercontent.com/zapatok/docs-index/main/GLOSARIO.md): 92 siglas y formas de jerga chilena (PREXOR, CPHS, TMERT, PLANESI, OAL, IUSC, EPP).
+
+## Interfaz
+
+- [API.md](https://raw.githubusercontent.com/zapatok/docs-index/main/API.md): funciones SQL, permisos, telemetría y el endpoint HTTP de Neon.
+- [mcp.json](https://raw.githubusercontent.com/zapatok/docs-index/main/mcp.json): servidor MCP stdio (9 herramientas) para Claude, DSH y otros clientes.
+- [tools/kb.py](https://raw.githubusercontent.com/zapatok/docs-index/main/tools/kb.py): CLI sin dependencias (`buscar`, `articulo`, `contexto`, `documento`, `documentos`, `fragmento`, `vigencia`).
+- [tools/kb_mcp.py](https://raw.githubusercontent.com/zapatok/docs-index/main/tools/kb_mcp.py): la misma biblioteca expuesta por MCP.
+
+## Confianza
+
+- [VIGENCIA.md](https://raw.githubusercontent.com/zapatok/docs-index/main/VIGENCIA.md): cómo se determinó el estado de cada norma, qué significa cada estado y cómo refrescarlo.
+- [ENTREGA.md](https://raw.githubusercontent.com/zapatok/docs-index/main/ENTREGA.md): qué se entregó, cómo se generó y cómo se regenera desde cero.
+- [PROMPT.md](https://raw.githubusercontent.com/zapatok/docs-index/main/PROMPT.md): prompt listo para pegar en un modelo sin MCP.
+
+## Optional
+
+- [Sitio con buscador](https://zapatok.github.io/docs-index/): interfaz web con login, búsqueda y enlaces al PDF en la página exacta.
+- [PDFs originales](https://github.com/zapatok/docs-index/releases/tag/pdfs-v1): release con los 326 PDF, servido por el sitio.
+- [Respaldo de metadatos](https://github.com/zapatok/docs-index/releases/tag/respaldo-v1): `doc.csv`, `vigencia.csv`, `syn.csv`, scripts y herramientas.
