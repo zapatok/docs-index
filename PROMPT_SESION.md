@@ -10,12 +10,14 @@ corpus normativo consultable por humanos y por agentes.
 
 ## Dónde está todo
 
-- Corpus e índice: `/workspace/prevencion` (168 PDFs originales + 6 circulares
-  SUSESO en `07-jurisprudencia`).
+- Corpus e índice: `/workspace/prevencion` (**326 PDFs**; las circulares SUSESO
+  están en `05-suseso/circulares/`). Todos servidos desde el release `pdfs-v1`.
 - Scripts: `_meta/` → `build_index3.py` (extrae y corta), `ocr.py`, `embed.py`,
   `load_cloud.py` (chunks), `load_docs.py` (tabla `doc`), `load_emb.py`,
   `migrate3.py` (dedupe + tesauro + funciones), `ingest_extra.py` (mete
-  cualquier carpeta de PDFs al índice).
+  cualquier carpeta de PDFs al índice), `ingest_catalogo.py` (ingesta con
+  metadatos del catálogo y OCR paralelo), `vigencia_nch.py` / `vigencia_bcn.py` /
+  `vigencia_load.py` (foto de vigencia), `respaldo.py` (respaldo de metadatos).
 - Credenciales: `_index/cloud.json` → `uri` (rol `neondb_owner`, escribe) y
   `web_ro_uri` (rol `web_ro`, solo lectura).
 - Web publicada: `_web/` → repo `zapatok/docs-index`, Pages en

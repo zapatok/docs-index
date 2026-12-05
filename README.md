@@ -1,16 +1,16 @@
 # Biblioteca de prevención de riesgos (Chile)
 
-Buscador sobre **168 documentos oficiales** (6.867 páginas, 13.749 fragmentos) de normativa chilena de seguridad y
-salud laboral, indexados a nivel de artículo con cita verificable.
+Buscador sobre **326 documentos oficiales** (10.017 páginas, 19.727 fragmentos) de normativa chilena de seguridad y
+salud laboral, indexados a nivel de artículo con cita verificable y **estado de vigencia** por documento.
 
 **Buscador:** https://zapatok.github.io/docs-index/
 
 | | |
 |---|---|
-| documentos | 168 (PDF originales: 2.861 archivos, 657 MB) |
-| páginas | 6.867 |
-| fragmentos indexados | 13.749 |
-| con artículo detectado | 2.755 |
+| documentos | 326 (PDF originales en el release `pdfs-v1`) |
+| páginas | 10.017 |
+| fragmentos indexados | 19.727 |
+| vigencia verificada | 141 vigentes, 4 derogados, 2 desactualizados, 83 NCh no vigentes o reemplazadas, 38 sin verificar, 58 no normativos |
 | leídos por OCR | 11 documentos / 293 páginas |
 | búsqueda | léxica (tsvector español) + semántica (pgvector 384d) + fusión RRF |
 | infraestructura | Neon Postgres serverless, rol de solo lectura, sin backend propio |

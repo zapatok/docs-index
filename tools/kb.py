@@ -78,6 +78,28 @@ def documentos(cat=None):
 def articulo(norma, art, n=10):
     return sql("select * from articulo($1, $2, $3)", [norma, art, n])
 
+def vigencia(did):
+    return sql("select * from vigencia_doc($1)", [did])
+
+def vigencia_resumen():
+    return sql("select * from vigencia_resumen()")
+
+def _attach_vig(rows):
+    """Añade estado de vigencia a filas de búsqueda (una consulta por documento)."""
+    ids = sorted({int(r['doc_id']) for r in rows if r.get('doc_id')})
+    if not ids: return rows
+    q = ("select doc_id, estado, nota from vigencia where doc_id in (%s)"
+         % ','.join(str(i) for i in ids))
+    try:
+        v = {int(x['doc_id']): x for x in sql(q)}
+    except Exception:
+        v = {}
+    for r in rows:
+        e = v.get(int(r.get('doc_id') or 0))
+        r['estado_vigencia'] = e['estado'] if e else None
+        r['vigencia_nota'] = e['nota'] if e else None
+    return rows
+
 def cita(r):
     """Cita legible a partir de una fila de resultado."""
     if isinstance(r, dict) and 'section' in r:
@@ -87,6 +109,9 @@ def cita(r):
         s += ', p. %s' % r.get('page')
         if r.get('section'):
             s += ', %s' % r['section']
+        v = r.get('estado_vigencia')
+        if v in ('derogado','desactualizada','no_vigente','reemplazada','sin_verificar'):
+            s += '   [%s]' % v.upper()
         return s
     return str(r)
 
@@ -100,9 +125,11 @@ def main():
     d = sub.add_parser('documento'); d.add_argument('id', type=int)
     ds = sub.add_parser('documentos'); ds.add_argument('--cat')
     a = sub.add_parser('articulo'); a.add_argument('norma'); a.add_argument('art'); a.add_argument('-n', type=int, default=5)
+    v = sub.add_parser('vigencia'); v.add_argument('id', type=int)
+    sub.add_parser('vigencia-resumen')
     args = ap.parse_args()
     if args.cmd == 'buscar':
-        rows = buscar(args.q, args.n, args.cat)
+        rows = _attach_vig(buscar(args.q, args.n, args.cat))
         if args.json:
             print(json.dumps(rows, ensure_ascii=False, indent=1)); return
         for r in rows:
@@ -115,10 +142,20 @@ def main():
             print('p.%s %s [%s]\n  %s\n' % (r['page'], r.get('section') or '', r['chunk_id'],
                   ' '.join((r['texto'] or '').split())[:700]))
     elif args.cmd == 'documento':
-        print(json.dumps(documento(args.id), ensure_ascii=False, indent=1))
+        rows = documento(args.id)
+        try:
+            vv = vigencia(args.id)
+            if vv: rows[0].update({'estado_vigencia': vv[0]['estado'], 'vigencia_nota': vv[0]['detalle']})
+        except Exception: pass
+        print(json.dumps(rows, ensure_ascii=False, indent=1))
     elif args.cmd == 'documentos':
         for r in documentos(args.cat):
             print('%3s  %-52s %-22s %3s pág  %s' % (r['doc_id'], str(r['norma'])[:52], r['tipo'], r['paginas'], r['archivo']))
+    elif args.cmd == 'vigencia':
+        for r in vigencia(args.id): print(json.dumps(r, ensure_ascii=False, indent=1))
+    elif args.cmd == 'vigencia-resumen':
+        for r in vigencia_resumen():
+            print('%-16s %-13s %4s' % (r['estado'], r['ambito'], r['n']))
     elif args.cmd == 'articulo':
         for r in articulo(args.norma, args.art, args.n):
             print('— %s, p.%s, %s\n  %s\n' % (r['norma'], r['page'], r['section'], ' '.join((r['texto'] or '').split())[:600]))

@@ -41,7 +41,7 @@ import kb  # noqa: E402
 TOOLS = [
     {
         "name": "buscar",
-        "description": "Busca en 168 documentos oficiales chilenos de prevencion de riesgos (leyes, decretos, protocolos MINSAL, compendio SUSESO, normas NCh). Devuelve fragmentos con norma, pagina y articulo. Usalo antes de responder cualquier pregunta normativa.",
+        "description": "Busca en 326 documentos oficiales chilenos de prevencion de riesgos (leyes, decretos, protocolos MINSAL, compendio SUSESO, normas NCh). Devuelve fragmentos con norma, pagina y articulo. Usalo antes de responder cualquier pregunta normativa.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -70,13 +70,23 @@ TOOLS = [
     },
     {
         "name": "documentos",
-        "description": "Lista los 168 documentos disponibles (para saber que existe antes de buscar).",
+        "description": "Lista los 326 documentos disponibles (para saber que existe antes de buscar).",
         "inputSchema": {"type": "object", "properties": {"categoria": {"type": "string"}}}
     },
     {
         "name": "articulo",
         "description": "Devuelve el texto de un articulo concreto: articulo(norma='Ley 16.744', art='66').",
         "inputSchema": {"type": "object", "properties": {"norma": {"type": "string"}, "art": {"type": "string"}}, "required": ["norma", "art"]}
+    },
+    {
+        "name": "vigencia",
+        "description": "Estado de vigencia de un documento (vigente, derogado, desactualizada, no_vigente, reemplazada, sin_verificar, no_aplica) con la fuente y la fecha de consulta.",
+        "inputSchema": {"type": "object", "properties": {"doc_id": {"type": "integer"}}, "required": ["doc_id"]}
+    },
+    {
+        "name": "vigencia_resumen",
+        "description": "Conteo de documentos por estado de vigencia y ambito (legal, tecnica, no_normativa).",
+        "inputSchema": {"type": "object", "properties": {}}
     },
     {
         "name": "citar",
@@ -92,12 +102,13 @@ def fmt_buscar(rows):
             "chunk_id": r["chunk_id"], "doc_id": r["doc_id"], "cita": kb.cita(r),
             "norma": r["norma"], "tipo": r["tipo"], "anio": r["anio"], "pagina": r["page"],
             "seccion": r["section"], "archivo": r["archivo"], "score": r["score"],
-            "origen": r.get("origen"), "texto": r["texto"]})
+            "origen": r.get("origen"), "estado_vigencia": r.get("estado_vigencia"),
+            "vigencia_nota": r.get("vigencia_nota"), "texto": r["texto"]})
     return out
 
 def call(name, a):
     if name == 'buscar':
-        rows = kb.buscar(a['q'], int(a.get('n', 8)), a.get('categoria'))
+        rows = kb._attach_vig(kb.buscar(a['q'], int(a.get('n', 8)), a.get('categoria')))
         return {"consulta": a['q'], "fragmentos": fmt_buscar(rows)}
     if name == 'fragmento':
         r = kb.fragmento(int(a['chunk_id']))
@@ -106,17 +117,32 @@ def call(name, a):
         return {"chunk_id": int(a['chunk_id']), "vecinos": kb.contexto(int(a['chunk_id']), int(a.get('radio', 1)))}
     if name == 'documento':
         r = kb.documento(int(a['doc_id']))
-        return r[0] if r else {"error": "no existe"}
+        if not r: return {"error": "no existe"}
+        d = r[0]
+        try:
+            v = kb.vigencia(int(a['doc_id']))
+            if v: d.update({"estado_vigencia": v[0]['estado'], "vigencia_nota": v[0]['detalle'],
+                            "id_norma_bcn": v[0].get('id_norma_bcn')})
+        except Exception: pass
+        return d
     if name == 'documentos':
         rows = kb.documentos(a.get('categoria'))
         return {"total": len(rows), "documentos": rows}
     if name == 'articulo':
         return {"norma": a['norma'], "articulo": a['art'], "fragmentos": kb.articulo(a['norma'], a['art'])}
+    if name == 'vigencia':
+        rows = kb.vigencia(int(a['doc_id']))
+        return rows[0] if rows else {"error": "sin registro de vigencia"}
+    if name == 'vigencia_resumen':
+        return {"resumen": kb.vigencia_resumen()}
     if name == 'citar':
         rows = []
         for cid in a['chunk_ids']:
             r = kb.fragmento(int(cid))
-            if r: rows.append({"chunk_id": int(cid), "cita": kb.cita(r[0])})
+            if r:
+                r = kb._attach_vig(r)
+                rows.append({"chunk_id": int(cid), "cita": kb.cita(r[0]),
+                             "estado_vigencia": r[0].get('estado_vigencia')})
         return {"citas": rows}
     raise KeyError(name)
 
@@ -141,7 +167,7 @@ def main():
             reply(rid, {"protocolVersion": req.get('params', {}).get('protocolVersion', '2024-11-05'),
                         "capabilities": {"tools": {"listChanged": False}},
                         "serverInfo": {"name": "biblioteca-prevencion", "version": "1.0.0"},
-                        "instructions": "Normativa chilena de prevención de riesgos: 168 documentos, 6.867 páginas. "
+                        "instructions": "Normativa chilena de prevención de riesgos: 326 documentos, 10.017 páginas. "
                                         "Busca siempre antes de responder y cita con norma, página y artículo."})
         elif method in ('notifications/initialized', 'initialized'):
             continue

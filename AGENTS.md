@@ -1,7 +1,8 @@
 # Instrucciones para agentes IA
 
 Esta carpeta es una **biblioteca verificable** de normativa chilena de prevención de riesgos:
-168 documentos oficiales, 6.867 páginas, 13.749 fragmentos con norma, página y artículo.
+326 documentos oficiales, 10.017 páginas, 19.727 fragmentos con norma, página y artículo, y el
+estado de vigencia de cada documento.
 La consulta es de solo lectura y no requiere permisos especiales.
 
 ## Regla de oro
@@ -20,6 +21,22 @@ sin marcarlo como tal.
 3. Si necesitas el artículo exacto, `articulo(norma, art)`. Los identificadores de norma son los que
    devuelve `documentos()` (`"Ley 16.744"`, `"DS 40"`, `"DFL 1"`, `"NCh 1411"`, …).
 4. Redacta citando `citar(chunk_ids)`. Formato esperado: `Ley 16.744 (1968), p. 24, Art. 66`.
+5. **Verifica la vigencia antes de afirmar.** `vigencia(doc_id)` devuelve `estado`, `derogado_por`,
+   `fecha_derogacion`, la fuente y la fecha de consulta. Si el estado no es `vigente`, la cita debe
+   declararlo:
+
+   | estado | cómo se cita |
+   |---|---|
+   | `vigente` | normal |
+   | `derogado` | "derogado por <norma> el <fecha>": no es exigible |
+   | `desactualizada` | "según la edición del corpus (fecha); la BCN tiene una versión posterior" |
+   | `reemplazada` / `no_vigente` | NCh sin vigencia comercial: nombra la edición nueva |
+   | `sin_verificar` | dilo: el estado no se pudo confirmar |
+   | `no_aplica` | guía, protocolo o compendio: criterio técnico, no obligación |
+
+   `buscar` ya trae `estado_vigencia` en cada resultado; `citar` añade la etiqueta cuando el estado
+   es problemático. Si necesitas el filtro en SQL: `buscar_v`, `documento_v`, `vigencia_doc`,
+   `vigencia_resumen`. El método completo está en `VIGENCIA.md`.
 
 ## Qué hay dentro
 

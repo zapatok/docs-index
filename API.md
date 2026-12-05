@@ -1,8 +1,11 @@
 # API de la biblioteca de prevención
 
-Base documental: **168 documentos oficiales chilenos** (leyes, DFL, decretos, protocolos MINSAL,
-compendio SUSESO, normas NCh), **6.867 páginas**, **13.749 fragmentos** indexados con norma,
-página y artículo.
+Base documental: **326 documentos oficiales chilenos** (leyes, DFL, decretos, resoluciones,
+protocolos MINSAL, guías técnicas, compendio y circulares SUSESO, normas NCh), **10.017 páginas**,
+**19.727 fragmentos** indexados con norma, página y artículo.
+
+Cada documento trae además su **estado de vigencia** verificado contra la BCN (normas legales) o el
+catálogo del INN (normas NCh), con fuente y fecha de consulta. Ver `VIGENCIA.md`.
 
 Tres formas de consultarla, de la más simple a la más potente.
 
@@ -30,7 +33,7 @@ desde un navegador o desde un agente sin backend propio.
 
 | función | qué hace |
 |---|---|
-| `documentos()` | lista los 168 documentos con páginas y nº de fragmentos |
+| `documentos()` | lista los 326 documentos con páginas y nº de fragmentos |
 | `documento(id)` | ficha: norma, tipo, año, materia, categoría, páginas, si vino de OCR |
 | `fragmento(chunk_id)` | texto completo de un fragmento + metadatos |
 | `contexto(chunk_id, radio)` | fragmentos vecinos (±N páginas del mismo documento) |
@@ -39,6 +42,10 @@ desde un navegador o desde un agente sin backend propio.
 | `buscar_hibrido(q, vector, n, categoria, w_lex)` | fusión RRF de léxica + vectorial; devuelve `origen` |
 | `articulo(norma, art, n)` | artículo exacto: `articulo('Ley 16.744','66')` |
 | `fragmentos_doc(doc_id, n)` | todos los fragmentos de un documento en orden, con página y artículo (para leer una norma completa) |
+| `vigencia_doc(id)` | estado de vigencia: `estado`, `detalle`, `fuente`, `fuente_url`, `consultado`, `id_norma_bcn` |
+| `vigencia_resumen()` | conteo de documentos por estado y ámbito |
+| `buscar_v(q, n, categoria)` | igual que `buscar_cat` + `estado_vigencia` y `vigencia_nota` |
+| `documento_v(id)` | igual que `documento` + `estado_vigencia`, `vigencia_nota`, `id_norma_bcn` |
 
 Categorías para el filtro: `01-marco-legal`, `02-reglamentos`, `03-protocolos-minsal`,
 `04-guias-tecnicas`, `05-suseso`, `06-normas-nch`.
@@ -55,7 +62,22 @@ from buscar_cat('sílice exposición', 8, '03-protocolos-minsal');
 
 -- vecinos de un fragmento (leer el artículo completo)
 select * from contexto(5028, 2);
+
+-- qué está derogado o desactualizado
+select doc_id, estado, derogado_por, fecha_derogacion
+from vigencia where estado in ('derogado','desactualizada') order by doc_id;
+
+-- búsqueda que ya trae el estado de vigencia del documento
+select norma, page, section, estado_vigencia, left(texto, 160)
+from buscar_v('tmert', 5);
 ```
+
+### Regla de citación
+
+Toda respuesta debe poder auditarse: `(Norma, año, p. N, Art. X)` **y**, si el estado no es
+`vigente`, la etiqueta correspondiente (`[DEROGADO por Decreto 44]`, `[DESACTUALIZADA: BCN 2022-11-03]`,
+`[SIN_VERIFICAR]`). Un fragmento de una norma derogada no es una obligación vigente, aunque el texto
+esté completo y la página sea exacta.
 
 ---
 
@@ -75,12 +97,14 @@ select * from contexto(5028, 2);
 }
 ```
 
-Herramientas: `buscar`, `fragmento`, `contexto`, `documento`, `documentos`, `articulo`, `citar`.
+Herramientas: `buscar`, `fragmento`, `contexto`, `documento`, `documentos`, `articulo`, `vigencia`,
+`vigencia_resumen`, `citar`.
 
 - `buscar` es híbrida si el cliente tiene `fastembed` instalado (`pip install fastembed`);
   si no, cae a léxica y avisa por stderr. El modelo es
   `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` (384 dimensiones, CPU).
-- Cada resultado trae `chunk_id`, `doc_id`, `cita`, `norma`, `pagina`, `seccion` y `texto`.
+- Cada resultado trae `chunk_id`, `doc_id`, `cita`, `norma`, `pagina`, `seccion`, `estado_vigencia`,
+  `vigencia_nota` y `texto`.
 - `citar` convierte ids en citas listas: `Ley 16.744 (1968), p. 24, Art. 66`.
 
 ---
