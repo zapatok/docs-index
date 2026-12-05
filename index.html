@@ -58,13 +58,13 @@ button:disabled{opacity:.55;cursor:default}
   <input id="pass" type="password" autocomplete="current-password" placeholder="contraseña">
   <button id="enter">Entrar</button>
   <div id="lockerr" class="err"></div>
-  <div class="hint">326 documentos oficiales · 10.017 páginas · 19.727 fragmentos únicos</div>
+  <div class="hint">5.009 documentos oficiales · 326 normas + 4.683 dictámenes DT · 54.387 fragmentos únicos</div>
 </div>
 
 <div id="app" class="hidden">
   <header>
     <h1>Biblioteca de prevención de riesgos laborales</h1>
-    <div class="sub" id="sub">326 documentos oficiales · 10.017 páginas · 19.727 fragmentos únicos indexados por artículo y página</div>
+    <div class="sub" id="sub">5.009 documentos oficiales · 326 normas + 4.683 dictámenes DT · 54.387 fragmentos indexados por artículo y página</div>
   </header>
   <div class="wrap">
     <div class="bar">
@@ -127,7 +127,9 @@ async function buscar(q){
 }
 
 function pdfURL(archivo, page){
-  const base = String(archivo || '').split('/').pop();
+  const a = String(archivo || '');
+  if (/^https?:\/\//.test(a)) return a;        // dictámenes y otras fuentes HTML externas
+  const base = a.split('/').pop();
   if (!base) return '';
   return 'https://github.com/' + KB_CONF.repo + '/releases/download/' + KB_CONF.tag_pdfs + '/' +
          encodeURIComponent(base) + (page ? '#page=' + page : '');
@@ -135,7 +137,9 @@ function pdfURL(archivo, page){
 
 function cita(r){
   const art = (r.section && /^Art\./.test(r.section)) ? ', ' + r.section : '';
-  return (r.norma || 'Documento') + (r.anio ? ' (' + r.anio + ')' : '') + ', p. ' + r.page + art;
+  const num = (r.norma || 'Documento') + (r.anio ? ' (' + r.anio + ')' : '');
+  if (r.tipo === 'Dictamen DT') return num + art;   // sin paginación oficial
+  return num + ', p. ' + r.page + art;
 }
 
 function render(q, ms){

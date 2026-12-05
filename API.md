@@ -1,8 +1,8 @@
 # API de la biblioteca de prevención
 
-Base documental: **326 documentos oficiales chilenos** (leyes, DFL, decretos, resoluciones,
-protocolos MINSAL, guías técnicas, compendio y circulares SUSESO, normas NCh), **10.017 páginas**,
-**19.727 fragmentos** indexados con norma, página y artículo.
+Base documental: **5.009 documentos** = **326 normas y guías** (leyes, DFL, decretos, resoluciones,
+protocolos MINSAL, guías técnicas, compendio y circulares SUSESO, normas NCh; **10.017 páginas**) + **4.683 dictámenes de la Dirección del Trabajo** (1995-2026, citados por número),
+**54.387 fragmentos únicos** (54.993 con los duplicados marcados) indexados con norma, página y artículo.
 
 Cada documento trae además su **estado de vigencia** verificado contra la BCN (normas legales) o el
 catálogo del INN (normas NCh), con fuente y fecha de consulta. Ver `VIGENCIA.md`.
@@ -33,7 +33,7 @@ desde un navegador o desde un agente sin backend propio.
 
 | función | qué hace |
 |---|---|
-| `documentos()` | lista los 326 documentos con páginas y nº de fragmentos |
+| `documentos()` | lista los 5.009 documentos con páginas y nº de fragmentos |
 | `documento(id)` | ficha: norma, tipo, año, materia, categoría, páginas, si vino de OCR |
 | `fragmento(chunk_id)` | texto completo de un fragmento + metadatos |
 | `contexto(chunk_id, radio)` | fragmentos vecinos (±N páginas del mismo documento) |
@@ -159,6 +159,19 @@ siendo JSON.
 
 Todas excluyen duplicados (`dup_of is null`) y respetan `p_cat` como prefijo de
 `archivo` (`'03-'` = protocolos MINSAL).
+
+### Dictámenes de la Dirección del Trabajo (`07-jurisprudencia`)
+
+Los dictámenes DT no son PDF: son páginas HTML de dt.gob.cl, sin paginación oficial. Por eso:
+
+- `archivo` es una **URL absoluta** (`https://www.dt.gob.cl/legislacion/1624/w3-article-NNNNNN.html`)
+  y el visor la abre tal cual.
+- No se citan por página: la cita válida es `Dictamen ORD. N°593/36 (2026)`.
+  `buscar` devuelve `page = 1` por compatibilidad, pero `cita()` y el visor omiten la página.
+- `materia` = `ACTUACIÓN · MATERIAS`, tal como los publica la DT.
+- En `vigencia`, `ambito = 'jurisprudencia'`: estado `vigente` salvo que un dictamen posterior
+  lo deje sin efecto; la columna `nota` registra a qué doctrina reemplaza el propio dictamen
+  (`revoca: deja sin efecto …`).
 
 ### Preguntas en lenguaje natural: `buscar_flex`
 
