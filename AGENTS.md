@@ -1,7 +1,7 @@
 # Instrucciones para agentes IA
 
 Esta carpeta es una **biblioteca verificable** de normativa chilena de prevención de riesgos:
-5.009 documentos (326 normas y guías + 4.683 dictámenes DT), 14.700 páginas, 54.387 fragmentos con norma, página o número, y el
+5.937 documentos (1.254 normas, guías y fichas técnicas + 4.683 dictámenes DT), 29.585 páginas, 83.438 fragmentos con norma, página o número, y el
 estado de vigencia de cada documento.
 La consulta es de solo lectura y no requiere permisos especiales.
 

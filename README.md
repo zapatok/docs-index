@@ -1,15 +1,15 @@
 # Biblioteca de prevención de riesgos (Chile)
 
-Buscador sobre **5.009 documentos** (326 normas y guías de 10.017 páginas + 4.683 dictámenes DT de 1 página, 14.700 páginas, 54.387 fragmentos) de normativa chilena de seguridad y
+Buscador sobre **5.937 documentos** (1.254 normas, guías y fichas técnicas de 24.902 páginas + 4.683 dictámenes DT de 1 página, 29.585 páginas, 83.438 fragmentos) de normativa chilena de seguridad y
 salud laboral, indexados a nivel de artículo con cita verificable y **estado de vigencia** por documento.
 
 **Buscador:** https://zapatok.github.io/docs-index/
 
 | | |
 |---|---|
-| documentos | 326 normas (PDF originales en el release `pdfs-v1`) + 4.683 dictámenes DT |
-| páginas | 14.700 (10.017 de normas + 4.683 de dictámenes) |
-| fragmentos únicos | 54.387 |
+| documentos | 1.254 normas y guías (1.254 archivos en disco; 326 en el release `pdfs-v1`) + 4.683 dictámenes DT |
+| páginas | 29.585 (24.902 de normas y guías + 4.683 de dictámenes) |
+| fragmentos únicos | 83.438 |
 | vigencia verificada | 141 vigentes, 4 derogados, 2 desactualizados, 83 NCh no vigentes o reemplazadas, 38 sin verificar, 58 no normativos |
 | leídos por OCR | 11 documentos / 293 páginas |
 | búsqueda | léxica (tsvector español) + semántica (pgvector 384d) + fusión RRF |

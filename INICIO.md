@@ -1,7 +1,7 @@
 # Empieza aquí
 
 Esta carpeta te deja consultar normativa chilena de prevención de riesgos con cita verificable:
-5.009 documentos oficiales (326 normas y guías + 4.683 dictámenes DT), 14.700 páginas, 54.387 fragmentos, cada uno con norma, página y artículo,
+5.937 documentos oficiales (1.254 normas y guías + 4.683 dictámenes DT), 29.585 páginas, 83.438 fragmentos, cada uno con norma, página y artículo,
 y con el estado de vigencia de cada documento. Es solo lectura.
 
 No necesitas saber de prevención para usarla. Necesitas saber tres cosas: qué te preguntaron,

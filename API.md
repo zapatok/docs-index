@@ -1,8 +1,8 @@
 # API de la biblioteca de prevención
 
-Base documental: **5.009 documentos** = **326 normas y guías** (leyes, DFL, decretos, resoluciones,
-protocolos MINSAL, guías técnicas, compendio y circulares SUSESO, normas NCh; **10.017 páginas**) + **4.683 dictámenes de la Dirección del Trabajo** (1995-2026, citados por número, 1 página cada uno): **14.700 páginas** en total.
-**54.387 fragmentos únicos** (54.993 con los duplicados marcados) indexados con norma, página y artículo.
+Base documental: **5.937 documentos** = **1.254 normas, guías y fichas técnicas** (leyes, DFL, decretos, resoluciones,
+protocolos MINSAL, guías técnicas de ACHS/ISL/IST, compendio y circulares SUSESO, normas NCh; **24.902 páginas**) + **4.683 dictámenes de la Dirección del Trabajo** (1995-2026, citados por número, 1 página cada uno): **29.585 páginas** en total.
+**83.438 fragmentos únicos** (85.917 con los duplicados marcados) indexados con norma, página y artículo.
 
 Cada documento trae además su **estado de vigencia** verificado contra la BCN (normas legales) o el
 catálogo del INN (normas NCh), con fuente y fecha de consulta. Ver `VIGENCIA.md`.
@@ -33,7 +33,7 @@ desde un navegador o desde un agente sin backend propio.
 
 | función | qué hace |
 |---|---|
-| `documentos()` | lista los 5.009 documentos con páginas y nº de fragmentos |
+| `documentos()` | lista los 5.937 documentos con páginas y nº de fragmentos |
 | `revocaciones(doc_id)` | aristas de revocación entre dictámenes (las que produce y las que lo alcanzan) |
 | `documento(id)` | ficha: norma, tipo, año, materia, categoría, páginas, si vino de OCR |
 | `fragmento(chunk_id)` | texto completo de un fragmento + metadatos |
@@ -185,7 +185,7 @@ eso genera `'cuant' & 'tiemp' & 'pued' & 'trabaj' & 'expuest' & '84' & 'db'` y d
 |---|---|
 | `buscar_flex(q,n,cat)` | mismas columnas que `buscar` + `via` (`and` / `or`). Primero intenta el AND; arma además una bolsa OR ponderada por IDF (`term_df`) con bonus de frase (`<->`), y ordena todo junto por cobertura. |
 
-Medido sobre 18 preguntas reales (2026-12-06, corpus de 54.387 fragmentos): `buscar_cat`
+Medido sobre 18 preguntas reales (2026-12-06, corpus de 19.727 fragmentos; hoy el corpus es 4× mayor y la latencia se mantiene en ~0,8 s tras la poda de términos por df): `buscar_cat`
 devolvía 0 filas en 10 de 18 y acertaba la norma en el top-5 en 3; `buscar_flex` no devuelve
 vacío en ninguna y acierta en 14. Latencia media **~0,8 s** con caché tibia y ~1,1 s en frío
 (frente a ~0,5 s del AND puro). La versión anterior, que rankeaba la bolsa OR completa, tardaba
@@ -213,6 +213,14 @@ una consulta como `ley 16.744` devuelve la ley, no un dictamen que la menciona.
 fragmentos recuperados **y** cuyo artículo pase `cita_ok`. Si el tema es específico
 —residuos peligrosos → DS 148; sustancias peligrosas → DS 43—, no agregues la norma vecina por
 asociación: o está en el fragmento, o se declara fuera de alcance.
+
+### Documentos técnicos (no normas)
+
+Las 930 guías, fichas y manuales de ACHS, ISL e IST entraron a `vigencia` con
+`estado='documento_tecnico'`: no son normas, no tienen registro en el catálogo del INN y se citan
+como documento técnico de un organismo, nunca como exigencia legal. `buscar` los devuelve sin
+etiqueta (a diferencia de `derogado` o `desactualizada`) y `buscar_cat(..., '04-guias-tecnicas')`
+los aísla.
 
 ### Telemetría de consultas
 
