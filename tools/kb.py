@@ -186,6 +186,22 @@ def cita(r):
     return str(r)
 
 
+def norma_que_rige(q, cat=None):
+    """Para preguntas largas: devuelve la norma que gobierna el tema (que_norma), o None.
+
+    Es un guardarraíl contra citar la norma vecina: la búsqueda libre trae fragmentos densos en la
+    frase (una guía, un dictamen) y no siempre la norma que rige. Si no hay capa curada ni
+    coincidencia clara, devuelve None y no estorba.
+    """
+    if len((q or '').split()) < 4:
+        return None
+    try:
+        rows = sql("select * from que_norma($1, 1, false)", [q], timeout=20)
+    except Exception:
+        return None
+    return rows[0] if rows else None
+
+
 def que_norma(tema, n=5, incluir_tecnica=False):
     """Qué normas gobiernan un tema (capa curada + densidad + vigencia)."""
     return sql("select * from que_norma($1,$2,$3)", [tema, n, bool(incluir_tecnica)])
@@ -209,8 +225,13 @@ def main():
     args = ap.parse_args()
     if args.cmd == 'buscar':
         rows = _attach_vig(buscar(args.q, args.n, args.cat))
+        regla = norma_que_rige(args.q)
         if args.json:
-            print(json.dumps(rows, ensure_ascii=False, indent=1)); return
+            print(json.dumps({'norma_que_rige': regla, 'fragmentos': rows}, ensure_ascii=False, indent=1)); return
+        if regla:
+            extra = (' — ' + regla['nota']) if regla.get('nota') else ''
+            print('N O R M A   Q U E   R I G E: %s (%s)%s — p.%s\n' % (
+                regla['norma'], (regla.get('tipo') or '').lower(), extra, regla.get('pagina_clave')))
         for r in rows:
             print('— ' + cita(r) + '   [chunk %s]' % r['chunk_id'])
             print('  ' + ' '.join((r['texto'] or '').split())[:400] + '\n')

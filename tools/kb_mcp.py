@@ -119,7 +119,10 @@ def fmt_buscar(rows):
 def call(name, a):
     if name == 'buscar':
         rows = kb._attach_vig(kb.buscar(a['q'], int(a.get('n', 8)), a.get('categoria'), origen='mcp'))
-        return {"consulta": a['q'], "fragmentos": fmt_buscar(rows)}
+        regla = kb.norma_que_rige(a['q'])
+        return {"consulta": a['q'],
+                "norma_que_rige": ({k: regla.get(k) for k in ('norma','tipo','estado_vigencia','nota','pagina_clave')} if regla else None),
+                "fragmentos": fmt_buscar(rows)}
     if name == 'fragmento':
         r = kb.fragmento(int(a['chunk_id']))
         return r[0] if r else {"error": "no existe"}

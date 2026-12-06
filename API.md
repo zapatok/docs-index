@@ -231,6 +231,21 @@ Existe para un error real: un agente citó **DS 43** (sustancias peligrosas) en 
 con `curado = true`, esa es la que se cita; el resto son candidatas a contraste. La capa curada vive
 en la tabla `tema_norma` (17 pares tema→norma, ampliable).
 
+### Guardarraíl en `buscar`: `norma_que_rige`
+
+Toda consulta de cuatro palabras o más devuelve, además de los fragmentos, una clave
+`norma_que_rige` con la norma que gobierna el tema (la misma capa curada de `que_norma`). Es la
+respuesta al error real de una prevencionista que citó el DS 43 en una bodega de residuos
+peligrosos, donde manda el DS 148: la búsqueda libre devuelve fragmentos densos en la frase (una
+guía, un dictamen) y no siempre la norma aplicable.
+
+Ejemplo medido: `buscar "qué normativa aplica a una bodega de residuos peligrosos"` →
+`norma_que_rige = DS 148, Título IV (residuos peligrosos, no DS 43), p.1`, con los fragmentos
+habituales debajo. Si no hay coincidencia curada, el campo viene `null` y no estorba.
+
+Regla para el agente: **si `norma_que_rige` viene con valor, la respuesta cita esa norma**; los
+fragmentos sirven para el artículo y la página.
+
 ### Ajuste de ranking por tipo de documento (v7)
 
 El corpus creció a 83.013 fragmentos y las 922 guías empezaron a desplazar a las normas en
