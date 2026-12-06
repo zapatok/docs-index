@@ -196,6 +196,24 @@ fragmentos y rankearlo no aportaba nada.
 **Regla práctica:** si el agente puede elegir, `buscar_flex` para preguntas; `buscar`/`buscar_cat`
 para palabras clave y para el sitio publicado (que no cambia).
 
+### Antes de citar: `buscar_norma` y `cita_ok`
+
+Dos guardarraíles contra el error más caro de un oráculo: citar con página exacta una
+norma que no corresponde al caso.
+
+| Función | Qué hace |
+|---|---|
+| `buscar_norma(q,n,cat)` | Si la consulta **nombra** una norma (`ley 16.744`, `ds 594`, `nch 1916`, `circular 3938`, `dictamen 1916`), devuelve primero los fragmentos de ese documento. Exige palabra de familia + número: un `8` suelto en una pregunta no se convierte en norma. |
+| `cita_ok(norma, art)` | `(doc_id, norma, paginas, existe)`: si el artículo **existe literalmente** en esa norma y en qué páginas. `cita_ok('DS 594','999')` → `existe=false`. |
+
+`tools/kb.py buscar` ya usa `buscar_norma` como primer paso (etiqueta `via='norma'`), así que
+una consulta como `ley 16.744` devuelve la ley, no un dictamen que la menciona.
+
+**Regla de redacción (para el prompt del agente):** cita solo normas que aparezcan en los
+fragmentos recuperados **y** cuyo artículo pase `cita_ok`. Si el tema es específico
+—residuos peligrosos → DS 148; sustancias peligrosas → DS 43—, no agregues la norma vecina por
+asociación: o está en el fragmento, o se declara fuera de alcance.
+
 ### Telemetría de consultas
 
 `registrar_consulta(q, n, nsalida, via, cat, ms, origen)` inserta en `consulta_log`.

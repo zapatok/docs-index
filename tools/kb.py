@@ -64,16 +64,30 @@ def buscar(q, n=8, cat=None, origen='cli'):
     # preguntas largas -> léxica flexible (IDF + frase); consultas de 1-3 palabras -> vector primero
     largo = len((q or '').split()) >= 4
     rows, via = [], 'flex'
-    if largo:
+    # 0) ¿la consulta nombra una norma? ("ley 16.744", "ds 594", "nch 1916") -> sus fragmentos primero
+    try:
+        directo = sql("select chunk_id, doc_id, norma, tipo, anio, archivo, page, section, texto, "
+                      "round(rank::numeric,6)::text as score, via as origen "
+                      "from buscar_norma($1, %d, $2)" % min(n, 3), [q, cat])
+        if directo:
+            rows, via = directo, 'norma'
+    except Exception as e:
+        print('aviso: resolver de norma no disponible (%s)' % str(e)[:60], file=sys.stderr)
+    if len(rows) < n and largo:
         try:
-            rows = sql("select chunk_id, doc_id, norma, tipo, anio, archivo, page, section, texto, "
-                       "round(rank::numeric,6)::text as score, via as origen "
-                       "from buscar_flex($1, $2, $3)", [q, n, cat])
+            extra = sql("select chunk_id, doc_id, norma, tipo, anio, archivo, page, section, texto, "
+                        "round(rank::numeric,6)::text as score, via as origen "
+                        "from buscar_flex($1, $2, $3)", [q, n * 2, cat])
+            vistos = {r['chunk_id'] for r in rows}
+            relleno = [r for r in extra if r['chunk_id'] not in vistos][:n - len(rows)]
+            if relleno:
+                rows = rows + relleno
+                via = 'norma+flex' if via == 'norma' else 'flex'
         except Exception as e:
             print('aviso: léxica flexible no disponible (%s)' % str(e)[:60], file=sys.stderr)
-            rows = []
-    else:
+    if not rows:
         via = 'hibrido'
+    # 1) vector, si hay modelo
     if len(rows) < n and USE_VEC:
         try:
             v = _vlit(_embed([q])[0])
@@ -84,9 +98,26 @@ def buscar(q, n=8, cat=None, origen='cli'):
             relleno = [r for r in extra if r['chunk_id'] not in vistos][:n - len(rows)]
             if relleno:
                 rows = rows + relleno
-                via = 'flex+vec' if rows else 'hibrido'
+                via = 'flex+vec' if via == 'flex' else 'hibrido'
         except Exception as e:
             print('aviso: híbrida no disponible (%s)' % str(e)[:60], file=sys.stderr)
+    # 2) relleno léxico SIEMPRE (sin modelo también: "ley 16.744" con 3 pal_abras
+    #    antes devolvía 0 filas aunque buscar_flex tuviera 5)
+    if len(rows) < n:
+        try:
+            extra = sql("select chunk_id, doc_id, norma, tipo, anio, archivo, page, section, texto, "
+                        "round(rank::numeric,6)::text as score, via as origen "
+                        "from buscar_flex($1, $2, $3)", [q, n * 2, cat])
+            vistos = {r['chunk_id'] for r in rows}
+            relleno = [r for r in extra if r['chunk_id'] not in vistos][:n - len(rows)]
+            if relleno:
+                rows = rows + relleno
+                if via == 'hibrido':
+                    via = 'hibrido+flex' if USE_VEC else 'flex'
+                elif via == 'norma':
+                    via = 'norma+flex'
+        except Exception as e:
+            print('aviso: léxica flexible no disponible (%s)' % str(e)[:60], file=sys.stderr)
     _log(q, n, len(rows), via, cat, int((time.time() - t0) * 1000), origen)
     return rows
 
@@ -105,6 +136,10 @@ def documentos(cat=None):
 
 def articulo(norma, art, n=10):
     return sql("select * from articulo($1, $2, $3)", [norma, art, n])
+
+def cita_ok(norma, art):
+    """¿Existe ese artículo en esa norma? Devuelve páginas donde aparece."""
+    return sql("select * from cita_ok($1, $2)", [norma, art])
 
 def vigencia(did):
     return sql("select * from vigencia_doc($1)", [did])
@@ -162,6 +197,7 @@ def main():
     a = sub.add_parser('articulo'); a.add_argument('norma'); a.add_argument('art'); a.add_argument('-n', type=int, default=5)
     v = sub.add_parser('vigencia'); v.add_argument('id', type=int)
     r = sub.add_parser('revoca'); r.add_argument('id', type=int)
+    ck = sub.add_parser('cita'); ck.add_argument('norma'); ck.add_argument('art')
     sub.add_parser('vigencia-resumen')
     args = ap.parse_args()
     if args.cmd == 'buscar':
@@ -171,6 +207,10 @@ def main():
         for r in rows:
             print('— ' + cita(r) + '   [chunk %s]' % r['chunk_id'])
             print('  ' + ' '.join((r['texto'] or '').split())[:400] + '\n')
+    elif args.cmd == 'cita':
+        for r in cita_ok(args.norma, args.art):
+            print('%s (doc %s): %s — páginas %s' % (r['norma'], r['doc_id'],
+                  'EXISTE' if r['existe'] else 'NO EXISTE', r['paginas'] or '[]'))
     elif args.cmd == 'fragmento':
         for r in fragmento(args.id): print(json.dumps(r, ensure_ascii=False, indent=1))
     elif args.cmd == 'contexto':
