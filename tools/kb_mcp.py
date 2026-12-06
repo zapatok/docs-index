@@ -89,6 +89,11 @@ TOOLS = [
         "inputSchema": {"type": "object", "properties": {}}
     },
     {
+        "name": "cita",
+        "description": "Verifica una cita ANTES de escribirla: dice si el articulo existe literalmente en esa norma y en que paginas. Usalo siempre antes de citar un articulo concreto.",
+        "inputSchema": {"type": "object", "properties": {"norma": {"type": "string"}, "articulo": {"type": "string"}}, "required": ["norma", "articulo"]}
+    },
+    {
         "name": "citar",
         "description": "Convierte chunk_ids en citas listas para pegar: 'Ley 16.744 (1968), p. 24, Art. 66'.",
         "inputSchema": {"type": "object", "properties": {"chunk_ids": {"type": "array", "items": {"type": "integer"}}}, "required": ["chunk_ids"]}
@@ -125,6 +130,12 @@ def call(name, a):
                             "id_norma_bcn": v[0].get('id_norma_bcn')})
         except Exception: pass
         return d
+    if name == 'cita':
+        rows = kb.cita_ok(a['norma'], a['articulo'])
+        if not rows: return {"norma": a['norma'], "existe": False, "error": "norma no encontrada en el corpus"}
+        r = rows[0]
+        return {"norma": r['norma'], "doc_id": r['doc_id'], "articulo": a['articulo'],
+                "existe": r['existe'], "paginas": r['paginas']}
     if name == 'documentos':
         rows = kb.documentos(a.get('categoria'))
         return {"total": len(rows), "documentos": rows}
