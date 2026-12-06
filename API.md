@@ -185,9 +185,13 @@ eso genera `'cuant' & 'tiemp' & 'pued' & 'trabaj' & 'expuest' & '84' & 'db'` y d
 |---|---|
 | `buscar_flex(q,n,cat)` | mismas columnas que `buscar` + `via` (`and` / `or`). Primero intenta el AND; arma además una bolsa OR ponderada por IDF (`term_df`) con bonus de frase (`<->`), y ordena todo junto por cobertura. |
 
-Medido sobre 18 preguntas reales: `buscar_cat` devolvía 0 filas en 14 de 18 y acertaba la
-norma en el top-5 en 3; `buscar_flex` no devuelve vacío en ninguna y acierta en 15.
-Latencia media ~1,3 s (frente a ~0,6 s del AND puro).
+Medido sobre 18 preguntas reales (2026-12-06, corpus de 54.387 fragmentos): `buscar_cat`
+devolvía 0 filas en 10 de 18 y acertaba la norma en el top-5 en 3; `buscar_flex` no devuelve
+vacío en ninguna y acierta en 14. Latencia media **~0,8 s** con caché tibia y ~1,1 s en frío
+(frente a ~0,5 s del AND puro). La versión anterior, que rankeaba la bolsa OR completa, tardaba
+~3,6 s y moría contra el `statement_timeout` de 8 s del rol de lectura: ahora el tier OR se
+limita a los términos selectivos (df ≤ 15 % del corpus), porque `trabaj` está en el 70 % de los
+fragmentos y rankearlo no aportaba nada.
 
 **Regla práctica:** si el agente puede elegir, `buscar_flex` para preguntas; `buscar`/`buscar_cat`
 para palabras clave y para el sitio publicado (que no cambia).
