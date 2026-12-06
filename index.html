@@ -139,7 +139,8 @@ function pdfURL(archivo, page){
   if (/^https?:\/\//.test(a)) return a;        // dictámenes y otras fuentes HTML externas
   const base = a.split('/').pop();
   if (!base) return '';
-  return 'https://github.com/' + KB_CONF.repo + '/releases/download/' + KB_CONF.tag_pdfs + '/' +
+  const tag = a.startsWith('04-guias-tecnicas/') ? (KB_CONF.tag_guias || KB_CONF.tag_pdfs) : KB_CONF.tag_pdfs;
+  return 'https://github.com/' + KB_CONF.repo + '/releases/download/' + tag + '/' +
          encodeURIComponent(base) + (page ? '#page=' + page : '');
 }
 
