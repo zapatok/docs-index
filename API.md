@@ -1,6 +1,6 @@
 # API de la biblioteca de prevención
 
-Base documental: **5.931 documentos** = **1.246 normas, guías y fichas técnicas** (leyes, DFL, decretos, resoluciones,
+Base documental: **5.931 documentos** = **1.248 normas, guías y fichas técnicas** (leyes, DFL, decretos, resoluciones,
 protocolos MINSAL, guías técnicas de ACHS/ISL/IST, compendio y circulares SUSESO, normas NCh; **24.679 páginas**) + **4.683 dictámenes de la Dirección del Trabajo** (1995-2026, citados por número, 1 página cada uno): **29.380 páginas** en total.
 **83.013 fragmentos únicos** (85.492 con los duplicados marcados) indexados con norma, página y artículo.
 
