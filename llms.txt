@@ -36,3 +36,4 @@ Trabajo (bloqueo de red por origen) y 38 NCh sin verificar en catálogo.
 - [Sitio con buscador](https://zapatok.github.io/docs-index/): interfaz web con login, búsqueda y enlaces al PDF en la página exacta.
 - [PDFs originales](https://github.com/zapatok/docs-index/releases/tag/pdfs-v1): release con los 326 PDF, servido por el sitio.
 - [Respaldo de metadatos](https://github.com/zapatok/docs-index/releases/tag/respaldo-v1): `doc.csv`, `vigencia.csv`, `syn.csv`, scripts y herramientas.
+- REVISTA.md: acta del proyecto — estado, decisiones, errores corregidos, pendientes posibles y descartados.

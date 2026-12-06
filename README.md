@@ -36,3 +36,7 @@ salud laboral, indexados a nivel de artículo con cita verificable y **estado de
 Postgres con `tsvector('spanish')` y `vector(384)` → índices GIN + HNSW (coseno).
 
 Reproducible: ver `_meta/build_index2.py`, `_meta/ocr.py`, `_meta/embed.py`, `_meta/load_cloud.py`.
+
+## Documentos de contexto
+
+- [REVISTA.md](REVISTA.md) — acta del proyecto: qué se construyó, qué se rompió y cómo se resolvió, qué falta y qué se descarta.
