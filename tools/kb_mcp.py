@@ -41,7 +41,7 @@ import kb  # noqa: E402
 TOOLS = [
     {
         "name": "buscar",
-        "description": "Busca en 5.929 documentos oficiales chilenos de prevencion de riesgos (leyes, decretos, protocolos MINSAL, compendio SUSESO, normas NCh y 4.683 dictamenes de la Direccion del Trabajo). Devuelve fragmentos con norma, pagina y articulo. Usalo antes de responder cualquier pregunta normativa.",
+        "description": "Busca en 5.931 documentos oficiales chilenos de prevencion de riesgos (leyes, decretos, protocolos MINSAL, compendio SUSESO, normas NCh y 4.683 dictamenes de la Direccion del Trabajo). Devuelve fragmentos con norma, pagina y articulo. Usalo antes de responder cualquier pregunta normativa.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -70,7 +70,7 @@ TOOLS = [
     },
     {
         "name": "documentos",
-        "description": "Lista los 5.929 documentos disponibles (para saber que existe antes de buscar).",
+        "description": "Lista los 5.931 documentos disponibles (para saber que existe antes de buscar).",
         "inputSchema": {"type": "object", "properties": {"categoria": {"type": "string"}}}
     },
     {
@@ -186,7 +186,7 @@ def main():
             reply(rid, {"protocolVersion": req.get('params', {}).get('protocolVersion', '2024-11-05'),
                         "capabilities": {"tools": {"listChanged": False}},
                         "serverInfo": {"name": "biblioteca-prevencion", "version": "1.0.0"},
-                        "instructions": "Normativa chilena de prevención de riesgos: 5.929 documentos (1.246 normas y guías + 4.683 dictámenes DT), 82.964 fragmentos. "
+                        "instructions": "Normativa chilena de prevención de riesgos: 5.931 documentos (1.246 normas y guías + 4.683 dictámenes DT), 83.013 fragmentos. "
                                         "Busca siempre antes de responder y cita con norma, página y artículo."})
         elif method in ('notifications/initialized', 'initialized'):
             continue

@@ -1,8 +1,8 @@
 # API de la biblioteca de prevención
 
-Base documental: **5.929 documentos** = **1.246 normas, guías y fichas técnicas** (leyes, DFL, decretos, resoluciones,
-protocolos MINSAL, guías técnicas de ACHS/ISL/IST, compendio y circulares SUSESO, normas NCh; **24.679 páginas**) + **4.683 dictámenes de la Dirección del Trabajo** (1995-2026, citados por número, 1 página cada uno): **29.362 páginas** en total.
-**82.964 fragmentos únicos** (85.443 con los duplicados marcados) indexados con norma, página y artículo.
+Base documental: **5.931 documentos** = **1.246 normas, guías y fichas técnicas** (leyes, DFL, decretos, resoluciones,
+protocolos MINSAL, guías técnicas de ACHS/ISL/IST, compendio y circulares SUSESO, normas NCh; **24.679 páginas**) + **4.683 dictámenes de la Dirección del Trabajo** (1995-2026, citados por número, 1 página cada uno): **29.380 páginas** en total.
+**83.013 fragmentos únicos** (85.492 con los duplicados marcados) indexados con norma, página y artículo.
 
 Cada documento trae además su **estado de vigencia** verificado contra la BCN (normas legales) o el
 catálogo del INN (normas NCh), con fuente y fecha de consulta. Ver `VIGENCIA.md`.
@@ -33,7 +33,7 @@ desde un navegador o desde un agente sin backend propio.
 
 | función | qué hace |
 |---|---|
-| `documentos()` | lista los 5.929 documentos con páginas y nº de fragmentos |
+| `documentos()` | lista los 5.931 documentos con páginas y nº de fragmentos |
 | `revocaciones(doc_id)` | aristas de revocación entre dictámenes (las que produce y las que lo alcanzan) |
 | `documento(id)` | ficha: norma, tipo, año, materia, categoría, páginas, si vino de OCR |
 | `fragmento(chunk_id)` | texto completo de un fragmento + metadatos |
@@ -230,6 +230,14 @@ Existe para un error real: un agente citó **DS 43** (sustancias peligrosas) en 
 **residuos peligrosos**, donde manda **DS 148 Título IV**. Regla: si `que_norma` devuelve una norma
 con `curado = true`, esa es la que se cita; el resto son candidatas a contraste. La capa curada vive
 en la tabla `tema_norma` (17 pares tema→norma, ampliable).
+
+### Ediciones vigentes y reimpresiones
+
+Dos normas llegan reimpresas desde LeyChile porque el PDF original estaba atrasado: **DS 656**
+(asbesto, versión 2022-11-03, doc 5946) y **DS 752** (buceo, versión 2024-09-30, doc 5947). Su
+`norma` lo dice en el nombre ("DS 656 — texto vigente LeyChile 2022-11-03"); las ediciones viejas
+siguen en el corpus marcadas `desactualizada` con una nota que apunta al documento nuevo.
+`buscar_norma` resuelve a la edición vigente; si necesitas la histórica, pide el `doc_id`.
 
 ### Documentos técnicos (no normas)
 

@@ -274,3 +274,47 @@ funciones en orden.
 *Lo que sigue abierto no es una deuda técnica escondida: está en la sección 8, con coste, y en la
 sección 9 con su motivo. El resto —5.929 documentos, 29.362 páginas, 82.964 fragmentos, cero citas
 sin respaldo— está en producción y verificado.*
+
+## Cierre de goles (2026-12-06)
+
+Ejecutado sobre las siete tareas de la sección 8, en este orden.
+
+**Gol 1 — documentos fuera de alcance.** 8 documentos (474 fragmentos) salieron a
+`_fuera-de-alcance/`: cinco boletines "Experiencias de Aprendizaje" del IST (calendarios de
+cursos), la Cuenta Pública 2016 del IST, un consejo nutricional sin relación laboral y el informe
+de la encuesta ENETS. Corpus: 5 931 documentos, 29 380 páginas, 83 013 fragmentos únicos.
+
+**Gol 2 — `que_norma(tema)`.** Función que responde "¿qué norma rige este tema?" con tres capas:
+tabla curada `tema_norma`, densidad de apariciones y mejor rank, con penalización por estado de
+vigencia. Nace del error real de Carla (DS 43 en una bodega de residuos, donde manda DS 148).
+Disponible en CLI (`kb.py que-norma`) y en MCP (11 herramientas).
+
+**Gol 3 — auditoría de citas.** `_meta/audita_citas.py` mide, para 10 preguntas reales, si la
+norma que gobierna aparece en el top-5 de `buscar_flex`. Resultado: **1 de 10**. La conclusión no
+es que el buscador esté roto, sino que **la pregunta "qué norma aplica" no se responde buscando
+fragmentos**: para eso está `que_norma`, que acierta porque lleva la capa curada. Queda escrito en
+`AGENTS.md` como paso 0.
+
+**Gol 4 — títulos de portada.** 118 títulos de guías no eran títulos (boilerplate de portada, frase
+cortada en conector, texto corrido). Se reemplazaron por el nombre del archivo cuando aportaba más
+información, o se continuaron desde el PDF cuando el corte era real; `doc.norma` y `chunk.norma`
+quedaron alineados (0 desalineados).
+
+**Gol 5 — normas atrasadas.** DS 656 (asbesto) y DS 752 (buceo) estaban en versiones de 2009 y
+2014; la BCN tiene 2022-11-03 y 2024-09-30. En vez de un corpus paralelo por artículo se
+**reimprimió el consolidado como PDF paginado** (`_meta/reimprime_bcn.py`) y se ingirió como
+documento nuevo (5946 y 5947), con su propia paginación; las ediciones viejas quedan marcadas
+`desactualizada` con nota que apunta al documento vigente. `buscar_norma` ahora prefiere la edición
+vigente al resolver "ds 656".
+
+**Gol 6 — MINSAL e INSST: descartado con evidencia.** `www.minsal.cl` responde **403** en la home,
+en `?s=`, en `wp-json` y en el listado de `wp-content/uploads/` (Cloudflare); el repositorio
+institucional no resuelve por DNS; `ispch.gob.cl` es inalcanzable. El INSST publica sus documentos
+con Liferay (`/documents/...`) servidos por JavaScript, sin listado HTML ni API, y su normativa es
+española. No se insiste.
+
+**Gol 7 — capa curada ampliada.** `tema_norma` pasó de 17 a **37 pares** tema→norma (comité
+paritario, EPP, iluminación, ventilación, estrés térmico, primeros auxilios, señalización, hoja de
+datos de seguridad, extintores, manejo manual de cargas, teletrabajo, derecho a saber, matriz de
+riesgos…). La página de cada par no se inventa: sale del fragmento con mejor rank dentro de ese
+documento. `que_norma` ordena lo curado primero.
