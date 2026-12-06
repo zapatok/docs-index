@@ -202,6 +202,15 @@ hoy.
 | 8 | **Rotar el token de GitHub** que está en claro en `_web/.git/config` | higiene; requiere la mano de Daniel | 5 min |
 | 9 | **Crawlear los 6 dictámenes citados que faltan** (1831/39, 4057, 6722/084, 1537/37, 1534/037, 1026/062) | completa el grafo de revocaciones | requiere conexión chilena |
 
+### Títulos de portada recomuestos (64 más)
+
+`_meta/fix_titulos_continuacion.py` recompone el título leyendo el bloque de mayor cuerpo de la
+página 1 (`pdftotext -bbox-layout`), en orden de lectura y sin líneas de serie ni números de
+página: 64 de 112 títulos que seguían cortados a mitad de frase quedaron completos
+("Prevención de Riesgos en Labores de Buceo", "¿Qué debes hacer si sufres un Accidente de
+Trabajo?"). Quedan 48 donde la portada es un collage o el título real es más corto; se dejan como
+están antes que inventarlos.
+
 ## 9. Lo que se descarta, y por qué
 
 > **Ejecutado el 6-12-2026**: la purga de guías fuera de alcance se hizo. Salieron 8 documentos
