@@ -1,7 +1,7 @@
 # API de la biblioteca de prevención
 
 Base documental: **5.009 documentos** = **326 normas y guías** (leyes, DFL, decretos, resoluciones,
-protocolos MINSAL, guías técnicas, compendio y circulares SUSESO, normas NCh; **10.017 páginas**) + **4.683 dictámenes de la Dirección del Trabajo** (1995-2026, citados por número),
+protocolos MINSAL, guías técnicas, compendio y circulares SUSESO, normas NCh; **10.017 páginas**) + **4.683 dictámenes de la Dirección del Trabajo** (1995-2026, citados por número, 1 página cada uno): **14.700 páginas** en total.
 **54.387 fragmentos únicos** (54.993 con los duplicados marcados) indexados con norma, página y artículo.
 
 Cada documento trae además su **estado de vigencia** verificado contra la BCN (normas legales) o el
@@ -34,6 +34,7 @@ desde un navegador o desde un agente sin backend propio.
 | función | qué hace |
 |---|---|
 | `documentos()` | lista los 5.009 documentos con páginas y nº de fragmentos |
+| `revocaciones(doc_id)` | aristas de revocación entre dictámenes (las que produce y las que lo alcanzan) |
 | `documento(id)` | ficha: norma, tipo, año, materia, categoría, páginas, si vino de OCR |
 | `fragmento(chunk_id)` | texto completo de un fragmento + metadatos |
 | `contexto(chunk_id, radio)` | fragmentos vecinos (±N páginas del mismo documento) |

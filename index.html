@@ -58,13 +58,13 @@ button:disabled{opacity:.55;cursor:default}
   <input id="pass" type="password" autocomplete="current-password" placeholder="contraseña">
   <button id="enter">Entrar</button>
   <div id="lockerr" class="err"></div>
-  <div class="hint">5.009 documentos oficiales · 326 normas + 4.683 dictámenes DT · 54.387 fragmentos únicos</div>
+  <div class="hint">5.009 documentos · 326 normas + 4.683 dictámenes DT · 54.387 fragmentos únicos</div>
 </div>
 
 <div id="app" class="hidden">
   <header>
     <h1>Biblioteca de prevención de riesgos laborales</h1>
-    <div class="sub" id="sub">5.009 documentos oficiales · 326 normas + 4.683 dictámenes DT · 54.387 fragmentos indexados por artículo y página</div>
+    <div class="sub" id="sub">5.009 documentos · 326 normas + 4.683 dictámenes DT · 14.700 páginas · 54.387 fragmentos indexados</div>
   </header>
   <div class="wrap">
     <div class="bar">
@@ -126,6 +126,14 @@ async function buscar(q){
   render(q, ms);
 }
 
+function catOf(r){
+  // los dictámenes viven en 07-jurisprudencia y su archivo es una URL: no tiene prefijo de carpeta
+  if (r && r.tipo === 'Dictamen DT') return '07-jurisprudencia';
+  return String((r && r.archivo) || '').split('/')[0];
+}
+
+function esDictamen(r){ return r && r.tipo === 'Dictamen DT'; }
+
 function pdfURL(archivo, page){
   const a = String(archivo || '');
   if (/^https?:\/\//.test(a)) return a;        // dictámenes y otras fuentes HTML externas
@@ -146,11 +154,11 @@ function render(q, ms){
   lastQ = q;
   const cats = [['Todo', null], ['Leyes y decretos','01-'], ['Reglamentos','02-'], ['Protocolos MINSAL','03-'], ['Guías técnicas','04-'], ['SUSESO','05-'], ['Normas NCh','06-'], ['Jurisprudencia','07-']];
   $('chips').innerHTML = cats.map(([n,v]) => `<span class="chip ${cat===v?'on':''}" data-cat="${v}">${n}</span>`).join('');
-  const list = shown.filter(r => !cat || String(r.archivo||'').startsWith(cat));
+  const list = shown.filter(r => !cat || catOf(r).startsWith(cat));
   $('out').innerHTML = list.length ? list.map((r,i) => `
     <div class="card">
       <h3>${esc(r.norma || 'Documento')}${r.anio ? ' · ' + esc(r.anio) : ''}</h3>
-      <div class="meta">${esc(r.tipo || '')} · p. ${esc(r.page)} ${r.section ? '· ' + esc(r.section) : ''} · ${esc((r.archivo||'').split('/')[0])} · <span class="ok">score ${(r.rank ?? 0).toFixed(3)}</span></div>
+      <div class="meta">${esc(r.tipo || '')}${esDictamen(r) ? '' : ' · p. ' + esc(r.page)} ${r.section ? '· ' + esc(r.section) : ''} · ${esc(catOf(r))} · <span class="ok">score ${(r.rank ?? 0).toFixed(3)}</span></div>
       <div class="txt" id="tx${i}">${esc((r.texto || '').slice(0, 700))}${(r.texto||'').length > 700 ? '…' : ''}</div>
       <div class="acts">
         <span class="b" data-full="${i}">ver completo</span>
@@ -168,11 +176,11 @@ document.addEventListener('click', async e => {
   const t = e.target;
   if (t.dataset.cat !== undefined) { cat = t.dataset.cat || null; render(lastQ, 0); }
   if (t.dataset.full !== undefined) {
-    const i = +t.dataset.full, r = rows.filter(x => !cat || String(x.archivo||'').startsWith(cat))[i];
+    const i = +t.dataset.full, r = rows.filter(x => !cat || catOf(x).startsWith(cat))[i];
     if (r) { const rs = await api('select * from fragmento($1::int)', [r.chunk_id]); t.textContent = rs.length ? rs[0].texto.slice(0, 4000) : '…'; }
   }
   if (t.dataset.cita !== undefined) {
-    const i = +t.dataset.cita, r = rows.filter(x => !cat || String(x.archivo||'').startsWith(cat))[i];
+    const i = +t.dataset.cita, r = rows.filter(x => !cat || catOf(x).startsWith(cat))[i];
     if (r) { navigator.clipboard.writeText(cita(r)); t.textContent = 'copiada ✓'; setTimeout(() => t.textContent = 'copiar cita', 1400); }
   }
   if (t.dataset.doc !== undefined) { docView(+t.dataset.doc); }
@@ -197,13 +205,14 @@ async function goDocs(){
   const ds = await api('select * from documentos()', []);
   const byCat = {};
   for (const d of ds) {
-    const k = String(d.archivo||'').split('/')[0];
+    const k = catOf(d);
     (byCat[k] = byCat[k] || []).push(d);
   }
-  const names = {'01-':'Leyes y decretos','02-':'Reglamentos','03-':'Protocolos MINSAL','04-':'Guías técnicas','05-':'SUSESO','06-':'Normas NCh'};
+  const names = {'01-':'Leyes y decretos','02-':'Reglamentos','03-':'Protocolos MINSAL','04-':'Guías técnicas','05-':'SUSESO','06-':'Normas NCh','07-':'Jurisprudencia (dictámenes DT)'};
+  const CAP = 300;   // 4.683 dictámenes no se pintan de una vez
   $('docs').innerHTML = Object.keys(byCat).sort().map(k => `
     <h3 style="font-size:14px;color:#cfe3ff;margin:18px 0 6px">${esc(names[k] || k)} <span class="meta">(${byCat[k].length})</span></h3>
-    <div class="docs">${byCat[k].map(d => `<div class="docline"><a data-doclink="${d.doc_id}">${esc(d.norma || d.archivo.split('/').pop())}</a> <span class="n">${d.anio ? d.anio + ' · ' : ''}${d.paginas || '?'} pág.</span></div>`).join('')}</div>
+    <div class="docs">${byCat[k].slice(0, CAP).map(d => `<div class="docline"><a data-doclink="${d.doc_id}">${esc(d.norma || String(d.archivo).split('/').pop())}</a> <span class="n">${d.anio ? d.anio + ' · ' : ''}${esDictamen(d) ? '' : (d.paginas || '?') + ' pág.'}</span></div>`).join('')}${byCat[k].length > CAP ? `<div class="meta">… y ${byCat[k].length - CAP} más. Usa el buscador para llegar a uno concreto.</div>` : ''}</div>
   `).join('');
 }
 
@@ -218,15 +227,15 @@ async function docView(id){
   $('docs').innerHTML = `
     <div class="card">
       <h3>${esc(d.norma || 'Documento')}</h3>
-      <div class="meta">${esc(d.tipo || '')}${d.anio ? ' · ' + esc(d.anio) : ''}${d.materia ? ' · ' + esc(d.materia) : ''} · ${d.paginas || '?'} páginas${ocr}</div>
+      <div class="meta">${esc(d.tipo || '')}${d.anio ? ' · ' + esc(d.anio) : ''}${d.materia ? ' · ' + esc(d.materia) : ''}${esDictamen(d) ? '' : ' · ' + (d.paginas || '?') + ' páginas'}${ocr}</div>
       <div class="txt">${esc(d.archivo || '')}</div>
       <div class="acts"><a href="${pdfURL(d.archivo)}" target="_blank" rel="noopener">PDF ↗</a>
       <span class="b" data-cita-doc="1">copiar referencia</span></div>
     </div>
     <h3 style="font-size:14px;color:#cfe3ff;margin:16px 0 6px">Fragmentos (${fs.length})</h3>
-    ${fs.map(f => `<div class="card"><div class="meta">p. ${f.page} ${f.section ? '· ' + esc(f.section) : ''}</div>
+    ${fs.map(f => `<div class="card"><div class="meta">${esDictamen(d) ? '' : 'p. ' + f.page + ' '}${f.section ? '· ' + esc(f.section) : ''}</div>
       <div class="txt">${esc((f.texto || '').slice(0, 420))}${(f.texto||'').length > 420 ? '…' : ''}</div>
-      <div class="acts"><a href="${pdfURL(d.archivo, f.page)}" target="_blank" rel="noopener">PDF p.${f.page} ↗</a></div></div>`).join('')}`;
+      <div class="acts"><a href="${pdfURL(d.archivo, esDictamen(d) ? null : f.page)}" target="_blank" rel="noopener">${esDictamen(d) ? 'texto en dt.gob.cl ↗' : 'PDF p.' + f.page + ' ↗'}</a></div></div>`).join('')}`;
 }
 
 document.addEventListener('click', e => {

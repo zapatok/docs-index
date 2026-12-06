@@ -14,7 +14,7 @@ redacte sobre normativa chilena de prevención, con citas verificables.
 | Datos crudos | release `datos-v1` | reindexar en otro lado |
 | PDFs originales | release `pdfs-v1` | abrir la fuente, `#page=N` |
 
-Cifras: **5.009 documentos (326 normas + 4.683 dictámenes DT), 54.387 fragmentos únicos**, con estado de vigencia, 384 dimensiones,
+Cifras: **5.009 documentos (326 normas + 4.683 dictámenes DT), 14.700 páginas, 54.387 fragmentos únicos**, con estado de vigencia, 384 dimensiones,
 español. Categorías: `01-` leyes y decretos, `02-` reglamentos, `03-` protocolos
 MINSAL, `04-` guías técnicas, `05-` SUSESO, `06-` normas NCh, `07-` jurisprudencia.
 

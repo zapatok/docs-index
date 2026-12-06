@@ -41,7 +41,7 @@ import kb  # noqa: E402
 TOOLS = [
     {
         "name": "buscar",
-        "description": "Busca en 326 documentos oficiales chilenos de prevencion de riesgos (leyes, decretos, protocolos MINSAL, compendio SUSESO, normas NCh). Devuelve fragmentos con norma, pagina y articulo. Usalo antes de responder cualquier pregunta normativa.",
+        "description": "Busca en 5.009 documentos oficiales chilenos de prevencion de riesgos (leyes, decretos, protocolos MINSAL, compendio SUSESO, normas NCh y 4.683 dictamenes de la Direccion del Trabajo). Devuelve fragmentos con norma, pagina y articulo. Usalo antes de responder cualquier pregunta normativa.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -70,7 +70,7 @@ TOOLS = [
     },
     {
         "name": "documentos",
-        "description": "Lista los 326 documentos disponibles (para saber que existe antes de buscar).",
+        "description": "Lista los 5.009 documentos disponibles (para saber que existe antes de buscar).",
         "inputSchema": {"type": "object", "properties": {"categoria": {"type": "string"}}}
     },
     {
@@ -108,7 +108,7 @@ def fmt_buscar(rows):
 
 def call(name, a):
     if name == 'buscar':
-        rows = kb._attach_vig(kb.buscar(a['q'], int(a.get('n', 8)), a.get('categoria')))
+        rows = kb._attach_vig(kb.buscar(a['q'], int(a.get('n', 8)), a.get('categoria'), origen='mcp'))
         return {"consulta": a['q'], "fragmentos": fmt_buscar(rows)}
     if name == 'fragmento':
         r = kb.fragmento(int(a['chunk_id']))
@@ -167,7 +167,7 @@ def main():
             reply(rid, {"protocolVersion": req.get('params', {}).get('protocolVersion', '2024-11-05'),
                         "capabilities": {"tools": {"listChanged": False}},
                         "serverInfo": {"name": "biblioteca-prevencion", "version": "1.0.0"},
-                        "instructions": "Normativa chilena de prevención de riesgos: 326 documentos, 10.017 páginas. "
+                        "instructions": "Normativa chilena de prevención de riesgos: 5.009 documentos (326 normas y guías + 4.683 dictámenes DT), 54.387 fragmentos. "
                                         "Busca siempre antes de responder y cita con norma, página y artículo."})
         elif method in ('notifications/initialized', 'initialized'):
             continue

@@ -49,18 +49,46 @@ def _vlit(vec):
     return "'[" + ",".join('%.6f' % x for x in vec) + "]'::vector"
 
 # ---------- operaciones ----------
-def buscar(q, n=8, cat=None):
-    if USE_VEC:
+def _log(q, n, nsalida, via, cat, ms, origen='cli'):
+    """Telemetría best-effort: nunca rompe la consulta."""
+    try:
+        sql("select registrar_consulta($1,$2,$3,$4,$5,$6,$7)",
+            [q, n, nsalida, via, cat, ms, origen], timeout=8)
+    except Exception:
+        pass
+
+def buscar(q, n=8, cat=None, origen='cli'):
+    """Léxica flexible primero (mide mejor en preguntas largas) y el vector como relleno."""
+    import time
+    t0 = time.time()
+    # preguntas largas -> léxica flexible (IDF + frase); consultas de 1-3 palabras -> vector primero
+    largo = len((q or '').split()) >= 4
+    rows, via = [], 'flex'
+    if largo:
+        try:
+            rows = sql("select chunk_id, doc_id, norma, tipo, anio, archivo, page, section, texto, "
+                       "round(rank::numeric,6)::text as score, via as origen "
+                       "from buscar_flex($1, $2, $3)", [q, n, cat])
+        except Exception as e:
+            print('aviso: léxica flexible no disponible (%s)' % str(e)[:60], file=sys.stderr)
+            rows = []
+    else:
+        via = 'hibrido'
+    if len(rows) < n and USE_VEC:
         try:
             v = _vlit(_embed([q])[0])
-            return sql("select chunk_id, doc_id, norma, tipo, anio, archivo, page, section, texto, "
-                       "round(score::numeric,6)::text as score, origen "
-                       "from buscar_hibrido($1, %s, $2, $3)" % v, [q, n, cat])
+            extra = sql("select chunk_id, doc_id, norma, tipo, anio, archivo, page, section, texto, "
+                        "round(score::numeric,6)::text as score, origen "
+                        "from buscar_hibrido($1, %s, $2, $3)" % v, [q, n * 2, cat])
+            vistos = {r['chunk_id'] for r in rows}
+            relleno = [r for r in extra if r['chunk_id'] not in vistos][:n - len(rows)]
+            if relleno:
+                rows = rows + relleno
+                via = 'flex+vec' if rows else 'hibrido'
         except Exception as e:
-            print('aviso: híbrida no disponible (%s), uso léxica' % str(e)[:60], file=sys.stderr)
-    return sql("select chunk_id, doc_id, norma, tipo, anio, archivo, page, section, texto, "
-               "round(rank::numeric,6)::text as score, 'lexico' as origen "
-               "from buscar_cat($1, $2, $3)", [q, n, cat])
+            print('aviso: híbrida no disponible (%s)' % str(e)[:60], file=sys.stderr)
+    _log(q, n, len(rows), via, cat, int((time.time() - t0) * 1000), origen)
+    return rows
 
 def fragmento(cid):
     return sql("select * from fragmento($1)", [cid])
@@ -80,6 +108,10 @@ def articulo(norma, art, n=10):
 
 def vigencia(did):
     return sql("select * from vigencia_doc($1)", [did])
+
+def revocaciones(did):
+    """Aristas de revocación: las que este dictamen produce y las que lo alcanzan."""
+    return sql("select * from revocaciones($1)", [did])
 
 def vigencia_resumen():
     return sql("select * from vigencia_resumen()")
@@ -106,7 +138,10 @@ def cita(r):
         s = '%s' % r.get('norma')
         if r.get('anio'):
             s += ' (%s)' % r['anio']
-        s += ', p. %s' % r.get('page')
+        if r.get('tipo') == 'Dictamen DT':
+            s += ' — texto completo sin paginación oficial'
+        else:
+            s += ', p. %s' % r.get('page')
         if r.get('section'):
             s += ', %s' % r['section']
         v = r.get('estado_vigencia')
@@ -126,6 +161,7 @@ def main():
     ds = sub.add_parser('documentos'); ds.add_argument('--cat')
     a = sub.add_parser('articulo'); a.add_argument('norma'); a.add_argument('art'); a.add_argument('-n', type=int, default=5)
     v = sub.add_parser('vigencia'); v.add_argument('id', type=int)
+    r = sub.add_parser('revoca'); r.add_argument('id', type=int)
     sub.add_parser('vigencia-resumen')
     args = ap.parse_args()
     if args.cmd == 'buscar':
@@ -153,6 +189,17 @@ def main():
             print('%3s  %-52s %-22s %3s pág  %s' % (r['doc_id'], str(r['norma'])[:52], r['tipo'], r['paginas'], r['archivo']))
     elif args.cmd == 'vigencia':
         for r in vigencia(args.id): print(json.dumps(r, ensure_ascii=False, indent=1))
+    elif args.cmd == 'revoca':
+        rows = revocaciones(args.id)
+        if not rows:
+            print('sin revocaciones registradas para el documento %s' % args.id); return
+        for r in rows:
+            destino = r['norma'] or r['cita']
+            print('%-20s %s%s%s' % (r['direccion'], destino,
+                  ' (%s)' % r['anio'] if r['anio'] else '',
+                  '  [%s]' % r['alcance'] if r['alcance'] and r['alcance'] != 'total' else ''))
+            if not r['en_corpus']:
+                print('   el texto de ese dictamen no está en el corpus')
     elif args.cmd == 'vigencia-resumen':
         for r in vigencia_resumen():
             print('%-16s %-13s %4s' % (r['estado'], r['ambito'], r['n']))
