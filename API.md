@@ -231,6 +231,15 @@ Existe para un error real: un agente citó **DS 43** (sustancias peligrosas) en 
 con `curado = true`, esa es la que se cita; el resto son candidatas a contraste. La capa curada vive
 en la tabla `tema_norma` (17 pares tema→norma, ampliable).
 
+### Ajuste de ranking por tipo de documento (v7)
+
+El corpus creció a 83.013 fragmentos y las 922 guías empezaron a desplazar a las normas en
+`buscar_flex`: el hit@5 con gold estricto cayó a 9/18. Se añadió un prior por `tipo` (+1,8 Ley,
+DFL y decreto supremo; +0,9 NCh; −0,8 guía; −1,0 ficha; −0,8 dictamen) y **volvió a 13/18** sin
+cambiar la latencia (~1,2 s). Medición reproducible: `python3 _meta/eval_busqueda.py`.
+Recuerda que el gold de las 18 preguntas es una norma esperada: sirve para comparar versiones,
+no como verdad absoluta.
+
 ### Ediciones vigentes y reimpresiones
 
 Dos normas llegan reimpresas desde LeyChile porque el PDF original estaba atrasado: **DS 656**
