@@ -195,6 +195,11 @@ def norma_que_rige(q, cat=None):
     """
     if len((q or '').split()) < 4:
         return None
+    # preguntas sobre el corpus mismo ("¿hay guías?", "¿dónde encuentro los dictámenes?") no son
+    # preguntas normativas: el guardarraíl estorbaría
+    if re.search(r'\b(hay|tienes|tienen|d[oó]nde (encuentro|est[aá]n?)|en el corpus|'
+                 r'qu[eé] documentos|cu[aá]ntos documentos)\b', q, re.I):
+        return None
     try:
         rows = sql("select * from que_norma($1, 1, false)", [q], timeout=20)
     except Exception:
@@ -230,8 +235,9 @@ def main():
             print(json.dumps({'norma_que_rige': regla, 'fragmentos': rows}, ensure_ascii=False, indent=1)); return
         if regla:
             extra = (' — ' + regla['nota']) if regla.get('nota') else ''
-            print('N O R M A   Q U E   R I G E: %s (%s)%s — p.%s\n' % (
-                regla['norma'], (regla.get('tipo') or '').lower(), extra, regla.get('pagina_clave')))
+            pag = (' — p.%s' % regla['pagina_clave']) if regla.get('pagina_clave') else ''
+            print('N O R M A   Q U E   R I G E: %s (%s)%s%s\n' % (
+                regla['norma'], (regla.get('tipo') or '').lower(), extra, pag))
         for r in rows:
             print('— ' + cita(r) + '   [chunk %s]' % r['chunk_id'])
             print('  ' + ' '.join((r['texto'] or '').split())[:400] + '\n')
