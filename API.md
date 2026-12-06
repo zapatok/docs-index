@@ -1,8 +1,8 @@
 # API de la biblioteca de prevención
 
-Base documental: **5.937 documentos** = **1.254 normas, guías y fichas técnicas** (leyes, DFL, decretos, resoluciones,
-protocolos MINSAL, guías técnicas de ACHS/ISL/IST, compendio y circulares SUSESO, normas NCh; **24.902 páginas**) + **4.683 dictámenes de la Dirección del Trabajo** (1995-2026, citados por número, 1 página cada uno): **29.585 páginas** en total.
-**83.438 fragmentos únicos** (85.917 con los duplicados marcados) indexados con norma, página y artículo.
+Base documental: **5.929 documentos** = **1.246 normas, guías y fichas técnicas** (leyes, DFL, decretos, resoluciones,
+protocolos MINSAL, guías técnicas de ACHS/ISL/IST, compendio y circulares SUSESO, normas NCh; **24.679 páginas**) + **4.683 dictámenes de la Dirección del Trabajo** (1995-2026, citados por número, 1 página cada uno): **29.362 páginas** en total.
+**82.964 fragmentos únicos** (85.443 con los duplicados marcados) indexados con norma, página y artículo.
 
 Cada documento trae además su **estado de vigencia** verificado contra la BCN (normas legales) o el
 catálogo del INN (normas NCh), con fuente y fecha de consulta. Ver `VIGENCIA.md`.
@@ -33,7 +33,7 @@ desde un navegador o desde un agente sin backend propio.
 
 | función | qué hace |
 |---|---|
-| `documentos()` | lista los 5.937 documentos con páginas y nº de fragmentos |
+| `documentos()` | lista los 5.929 documentos con páginas y nº de fragmentos |
 | `revocaciones(doc_id)` | aristas de revocación entre dictámenes (las que produce y las que lo alcanzan) |
 | `documento(id)` | ficha: norma, tipo, año, materia, categoría, páginas, si vino de OCR |
 | `fragmento(chunk_id)` | texto completo de un fragmento + metadatos |
@@ -214,9 +214,26 @@ fragmentos recuperados **y** cuyo artículo pase `cita_ok`. Si el tema es espec�
 —residuos peligrosos → DS 148; sustancias peligrosas → DS 43—, no agregues la norma vecina por
 asociación: o está en el fragmento, o se declara fuera de alcance.
 
+### Antes de buscar fragmentos: `que_norma(tema)`
+
+Cuando la pregunta es "¿qué norma aplica a X?", la primera llamada no debería ser `buscar`.
+La función curada responde con las normas candidatas, su estado de vigencia, la página donde
+empieza el tratamiento y una nota que explica por qué:
+
+```sql
+select * from que_norma('residuos peligrosos', 3);
+-- DS 148 (2003) · Decreto supremo · vigente · p.1 · "DS 148 Título IV: residuos peligrosos (no DS 43)"
+-- NCh 382:2021 · Norma chilena · vigente
+```
+
+Existe para un error real: un agente citó **DS 43** (sustancias peligrosas) en una bodega de
+**residuos peligrosos**, donde manda **DS 148 Título IV**. Regla: si `que_norma` devuelve una norma
+con `curado = true`, esa es la que se cita; el resto son candidatas a contraste. La capa curada vive
+en la tabla `tema_norma` (17 pares tema→norma, ampliable).
+
 ### Documentos técnicos (no normas)
 
-Las 930 guías, fichas y manuales de ACHS, ISL e IST entraron a `vigencia` con
+Las 922 guías, fichas y manuales de ACHS, ISL e IST entraron a `vigencia` con
 `estado='documento_tecnico'`: no son normas, no tienen registro en el catálogo del INN y se citan
 como documento técnico de un organismo, nunca como exigencia legal. `buscar` los devuelve sin
 etiqueta (a diferencia de `derogado` o `desactualizada`) y `buscar_cat(..., '04-guias-tecnicas')`

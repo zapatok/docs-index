@@ -185,6 +185,11 @@ def cita(r):
         return s
     return str(r)
 
+
+def que_norma(tema, n=5, incluir_tecnica=False):
+    """Qué normas gobiernan un tema (capa curada + densidad + vigencia)."""
+    return sql("select * from que_norma($1,$2,$3)", [tema, n, bool(incluir_tecnica)])
+
 def main():
     ap = argparse.ArgumentParser(prog='kb')
     sub = ap.add_subparsers(dest='cmd', required=True)
@@ -198,6 +203,8 @@ def main():
     v = sub.add_parser('vigencia'); v.add_argument('id', type=int)
     r = sub.add_parser('revoca'); r.add_argument('id', type=int)
     ck = sub.add_parser('cita'); ck.add_argument('norma'); ck.add_argument('art')
+    qn = sub.add_parser('que-norma'); qn.add_argument('tema'); qn.add_argument('-n', type=int, default=5)
+    qn.add_argument('--tecnica', action='store_true')
     sub.add_parser('vigencia-resumen')
     args = ap.parse_args()
     if args.cmd == 'buscar':
@@ -227,6 +234,15 @@ def main():
     elif args.cmd == 'documentos':
         for r in documentos(args.cat):
             print('%3s  %-52s %-22s %3s pág  %s' % (r['doc_id'], str(r['norma'])[:52], r['tipo'], r['paginas'], r['archivo']))
+    elif args.cmd == 'que-norma':
+        for r in que_norma(args.tema, args.n, args.tecnica):
+            marca = ' [curada: p.%s]' % r['pagina_clave'] if r.get('curado') else ''
+            estado = ('  [%s]' % str(r['estado_vigencia']).upper()) if r.get('estado_vigencia') in (
+                'derogado', 'desactualizada', 'no_vigente', 'reemplazada', 'sin_verificar') else ''
+            print('%s %s (%s)%s%s' % (r['norma'], '(%s)' % r['anio'] if r['anio'] else '', r['tipo'],
+                                      marca, estado))
+            if r.get('nota'):
+                print('   ' + r['nota'])
     elif args.cmd == 'vigencia':
         for r in vigencia(args.id): print(json.dumps(r, ensure_ascii=False, indent=1))
     elif args.cmd == 'revoca':

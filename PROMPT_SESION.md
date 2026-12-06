@@ -10,7 +10,7 @@ corpus normativo consultable por humanos y por agentes.
 
 ## Dónde está todo
 
-- Corpus e índice: `/workspace/prevencion` (**5.937 documentos**: 1.254 normas y guías + 4.683 dictámenes DT; las circulares SUSESO
+- Corpus e índice: `/workspace/prevencion` (**5.929 documentos**: 1.246 normas y guías + 4.683 dictámenes DT; las circulares SUSESO
   están en `05-suseso/circulares/`). Todos servidos desde el release `pdfs-v1`.
 - Scripts: `_meta/` → `build_index3.py` (extrae y corta), `ocr.py`, `embed.py`,
   `load_cloud.py` (chunks), `load_docs.py` (tabla `doc`), `load_emb.py`,

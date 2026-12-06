@@ -41,7 +41,7 @@ import kb  # noqa: E402
 TOOLS = [
     {
         "name": "buscar",
-        "description": "Busca en 5.937 documentos oficiales chilenos de prevencion de riesgos (leyes, decretos, protocolos MINSAL, compendio SUSESO, normas NCh y 4.683 dictamenes de la Direccion del Trabajo). Devuelve fragmentos con norma, pagina y articulo. Usalo antes de responder cualquier pregunta normativa.",
+        "description": "Busca en 5.929 documentos oficiales chilenos de prevencion de riesgos (leyes, decretos, protocolos MINSAL, compendio SUSESO, normas NCh y 4.683 dictamenes de la Direccion del Trabajo). Devuelve fragmentos con norma, pagina y articulo. Usalo antes de responder cualquier pregunta normativa.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -70,7 +70,7 @@ TOOLS = [
     },
     {
         "name": "documentos",
-        "description": "Lista los 5.937 documentos disponibles (para saber que existe antes de buscar).",
+        "description": "Lista los 5.929 documentos disponibles (para saber que existe antes de buscar).",
         "inputSchema": {"type": "object", "properties": {"categoria": {"type": "string"}}}
     },
     {
@@ -92,6 +92,11 @@ TOOLS = [
         "name": "cita",
         "description": "Verifica una cita ANTES de escribirla: dice si el articulo existe literalmente en esa norma y en que paginas. Usalo siempre antes de citar un articulo concreto.",
         "inputSchema": {"type": "object", "properties": {"norma": {"type": "string"}, "articulo": {"type": "string"}}, "required": ["norma", "articulo"]}
+    },
+    {
+        "name": "que_norma",
+        "description": "Dice QUE NORMA gobierna un tema antes de buscar fragmentos ('residuos peligrosos', 'ruido', 'sílice'): devuelve las normas candidatas con estado de vigencia, la pagina clave y una nota curada. Usalo primero cuando la pregunta sea 'que norma aplica a X'; evita citar la norma vecina (DS 43 en vez de DS 148).",
+        "inputSchema": {"type": "object", "properties": {"tema": {"type": "string"}, "n": {"type": "integer"}, "incluir_tecnica": {"type": "boolean"}}, "required": ["tema"]}
     },
     {
         "name": "citar",
@@ -136,6 +141,9 @@ def call(name, a):
         r = rows[0]
         return {"norma": r['norma'], "doc_id": r['doc_id'], "articulo": a['articulo'],
                 "existe": r['existe'], "paginas": r['paginas']}
+    if name == 'que_norma':
+        rows = kb.que_norma(a['tema'], int(a.get('n', 5)), bool(a.get('incluir_tecnica')))
+        return {"tema": a['tema'], "normas": rows}
     if name == 'documentos':
         rows = kb.documentos(a.get('categoria'))
         return {"total": len(rows), "documentos": rows}
@@ -178,7 +186,7 @@ def main():
             reply(rid, {"protocolVersion": req.get('params', {}).get('protocolVersion', '2024-11-05'),
                         "capabilities": {"tools": {"listChanged": False}},
                         "serverInfo": {"name": "biblioteca-prevencion", "version": "1.0.0"},
-                        "instructions": "Normativa chilena de prevención de riesgos: 5.937 documentos (1.254 normas y guías + 4.683 dictámenes DT), 83.438 fragmentos. "
+                        "instructions": "Normativa chilena de prevención de riesgos: 5.929 documentos (1.246 normas y guías + 4.683 dictámenes DT), 82.964 fragmentos. "
                                         "Busca siempre antes de responder y cita con norma, página y artículo."})
         elif method in ('notifications/initialized', 'initialized'):
             continue

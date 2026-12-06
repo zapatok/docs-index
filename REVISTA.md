@@ -30,11 +30,11 @@ una cita de algo derogado es peor que no citar.
 
 | | |
 |---|---|
-| Documentos | **5.937** |
-| Normas y guías | 1.254 (de 326 al empezar esta etapa) |
+| Documentos | **5.929** |
+| Normas y guías | 1.246 (de 326 al empezar esta etapa) |
 | Dictámenes de la Dirección del Trabajo | 4.683 (1995-2026) |
-| Páginas | **29.585** |
-| Fragmentos | 85.917 (83.438 únicos) |
+| Páginas | **29.362** |
+| Fragmentos | 85.443 (82.964 únicos) |
 | Vectores | 384 dimensiones, HNSW cosine, **0 fragmentos sin embedding** |
 | Tamaño en la nube | 633 MB |
 | Funciones SQL de aplicación | 23 |
@@ -49,12 +49,12 @@ una cita de algo derogado es peor que no citar.
 | 01 marco legal | 7 | 454 |
 | 02 reglamentos | 23 | 1.160 |
 | 03 protocolos MINSAL | 45 | 1.217 |
-| 04 guías, fichas y manuales técnicos | 930 | 14.933 |
+| 04 guías, fichas y manuales técnicos | 930 | 14.710 |
 | 05 SUSESO | 17 | 1.546 |
 | 06 normas NCh | 232 | 5.592 |
 | 07 jurisprudencia (dictámenes DT) | 4.683 | 4.683 |
 
-Las 930 guías vienen de tres organismos: ACHS 501 (3.867 p), IST 285 (5.643 p), ISL 142 (5.375 p),
+Las 922 guías vienen de tres organismos: ACHS 500 (3.866 p), IST 280 (5.631 p), ISL 140 (5.165 p),
 más 2 sueltas de MINSAL y SUSESO.
 
 **Vigencia**
@@ -62,7 +62,7 @@ más 2 sueltas de MINSAL y SUSESO.
 | Estado | Docs |
 |---|---:|
 | vigente (legal 30 · técnica 111 · jurisprudencia 4.679) | 4.820 |
-| documento_tecnico (guías, no son normas; 2 de ellas no normativas) | 930 |
+| documento_tecnico (guías, no son normas; 2 de ellas no normativas) | 922 |
 | no_aplica (compendios, índices, material no normativo) | 56 |
 | reemplazada (hay edición posterior en el catálogo del INN) | 53 |
 | sin_verificar (NCh que el buscador del INN no devuelve) | 38 |
@@ -80,7 +80,7 @@ más 2 sueltas de MINSAL y SUSESO.
 | 15-11 | Nace el sitio: 168 documentos, buscador, índice por documento, cliente MCP con 7 herramientas. |
 | 16-11 | Salto a **326 documentos**: entran 156 PDFs que nunca habían entrado (138 NCh, 9 DS, 8 circulares, Ley 21.220), con OCR de los escaneados, 9 años de NCh corregidos contra el PDF, circulares SUSESO unificadas en `05-suseso`. Se documenta todo en `catalogo.csv`, `catalogo.md` y `README.md`. |
 | 05-12 | **Vigencia**: BCN (leychile) y catálogo del INN dan estado por documento; nacen `vigencia_doc`, `buscar_v`, `documento_v`, `vigencia_resumen` y la regla "toda cita declara su edición". El mismo día: **4.683 dictámenes DT** indexados, `buscar_flex` para preguntas en lenguaje natural, telemetría de consultas, paquete de arranque (`INICIO`, `EJEMPLOS`, `GLOSARIO`, `llms.txt`) y tabla `revoca` con las revocaciones entre dictámenes. |
-| 06-12 | **Rendimiento y precisión**: `buscar_flex` v5 (de 3,6 s a 0,98 s acotando el tier OR por frecuencia documental), `buscar_norma` (si la pregunta nombra una norma, se devuelven sus fragmentos primero), `cita_ok` (verifica que un artículo exista antes de citarlo) y la herramienta MCP `cita`. Después, **928 guías y fichas técnicas** de ACHS, ISL e IST: el corpus pasa de 326 a 1.254 normas y guías. |
+| 06-12 | **Rendimiento y precisión**: `buscar_flex` v5 (de 3,6 s a 0,98 s acotando el tier OR por frecuencia documental), `buscar_norma` (si la pregunta nombra una norma, se devuelven sus fragmentos primero), `cita_ok` (verifica que un artículo exista antes de citarlo) y la herramienta MCP `cita`. Después, **928 guías y fichas técnicas** de ACHS, ISL e IST: el corpus pasa de 326 a 1.246 normas y guías. |
 
 26 commits en el repositorio del sitio; 65 archivos (scripts y SQL) y 5.293 líneas en `_meta/`.
 
@@ -173,8 +173,8 @@ verificación, no por suerte.
 
 Ejecutado el 6-12-2026, no deducido:
 
-- **Conteos**: 5.937 docs · 29.585 páginas · 85.917 chunks · 83.438 únicos · **0 sin embedding** ·
-  5.937 filas de `vigencia` · 0 docs sin chunks · 0 `dup_of` huérfano · 0 página fuera de rango.
+- **Conteos**: 5.929 docs · 29.362 páginas · 85.443 chunks · 82.964 únicos · **0 sin embedding** ·
+  5.929 filas de `vigencia` · 0 docs sin chunks · 0 `dup_of` huérfano · 0 página fuera de rango.
 - **Permisos**: `web_ro` falla con 42501 en insert/update/delete sobre `chunk`, `vigencia`, `revoca`
   y `consulta_log`.
 - **Publicación**: Pages responde 200 y sirve las cifras nuevas; descarga real de un PDF de cada
@@ -203,6 +203,13 @@ hoy.
 | 9 | **Crawlear los 6 dictámenes citados que faltan** (1831/39, 4057, 6722/084, 1537/37, 1534/037, 1026/062) | completa el grafo de revocaciones | requiere conexión chilena |
 
 ## 9. Lo que se descarta, y por qué
+
+> **Ejecutado el 6-12-2026**: la purga de guías fuera de alcance se hizo. Salieron 8 documentos
+> (474 fragmentos): los 5 boletines "Experiencias de Aprendizaje" del IST (calendarios de cursos),
+> la "Cuenta Pública 2016" del IST, el folleto "La alimentación ideal para el invierno" y el informe
+> de la encuesta ENETS. Los PDFs se conservan en `_fuera-de-alcance/` con su ruta original. El
+> corpus bajó a 5.929 documentos y 82.964 fragmentos únicos.
+
 
 Decidido, no pendiente. Si alguien lo propone de nuevo, esto es la respuesta.
 
@@ -250,14 +257,14 @@ funciones en orden.
 
 ```
 /workspace/prevencion
-├── 01..07/            PDFs por categoría (5.937 archivos)
+├── 01..07/            PDFs por categoría (5.929 archivos)
 ├── _dt/               dictámenes: html, text, index.jsonl, revocaciones.json
 ├── _index/cloud.json  DSN de escritura y de lectura
 ├── _meta/             pipeline (65 scripts): crawl, OCR, ingesta, vigencia, dedupe, eval
 ├── _web/              sitio publicado (repo zapatok/docs-index)
 ├── tools/             kb.py (CLI) y kb_mcp.py (MCP)
-├── catalogo.csv       inventario de los 5.937 documentos
-├── vigencia.csv       estado de vigencia de los 5.937
+├── catalogo.csv       inventario de los 5.929 documentos
+├── vigencia.csv       estado de vigencia de los 5.929
 ├── dictamenes.csv     los 4.683 dictámenes con estado y URL
 └── entrega-agent.zip  paquete para un tercero (13 archivos)
 ```
@@ -265,5 +272,5 @@ funciones en orden.
 ---
 
 *Lo que sigue abierto no es una deuda técnica escondida: está en la sección 8, con coste, y en la
-sección 9 con su motivo. El resto —5.937 documentos, 29.585 páginas, 83.438 fragmentos, cero citas
+sección 9 con su motivo. El resto —5.929 documentos, 29.362 páginas, 82.964 fragmentos, cero citas
 sin respaldo— está en producción y verificado.*

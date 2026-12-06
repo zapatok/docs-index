@@ -71,7 +71,7 @@ Paso a paso, si prefieres controlar cada etapa:
 ```bash
 python3 _meta/vigencia_bcn.py               # leychile (36 normas con bloque BCN en el PDF)
 python3 _meta/vigencia_nch.py --sleep 0.4   # catálogo INN (232 NCh), caché /tmp/vigencia_nch.json
-python3 _meta/vigencia_load.py              # recarga la tabla (5.937 filas; no toca dictámenes)
+python3 _meta/vigencia_load.py              # recarga la tabla (5.929 filas; no toca dictámenes)
 python3 _meta/export_vigencia.py            # deja vigencia.csv versionado en git
 ```
 
